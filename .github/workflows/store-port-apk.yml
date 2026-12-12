@@ -29,12 +29,27 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Install pinned NDK + CMake
+      # The runner image already ships the Android SDK + cmdline-tools; android-actions/setup-android@v3
+      # fails on current images ("Failed to find package 'tools'"), so install what we need directly.
+      - name: Install pinned NDK + CMake + build-tools
         run: |
-          yes | sdkmanager "ndk;29.0.14206865" "cmake;3.22.1" "build-tools;35.0.0" >/dev/null 2>&1 || true
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+          SM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          echo "sdkmanager: $SM"
+          yes | "$SM" --sdk_root="$SDK" --licenses >/dev/null 2>&1 || true
+          yes | "$SM" --sdk_root="$SDK" "platform-tools" "platforms;android-34" \
+                        "build-tools;35.0.0" "cmake;3.22.1" "ndk;29.0.14206865" || true
+          ls "$SDK/ndk" || true
+          echo "$SDK" > local.properties.sdkpath
       - name: assembleDebug (downloads assets + native build)
-        run: ./gradlew :app:assembleDebug --console=plain --stacktrace --no-daemon
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          GRADLE_OPTS: -Xmx4g -Dorg.gradle.jvmargs=-Xmx4g
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew :app:assembleDebug --console=plain --stacktrace --no-daemon
       - name: Upload APK
         if: success()
         uses: actions/upload-artifact@v4
@@ -42,8 +57,3 @@ jobs:
           name: WinlatorMali-storeport-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
-# retrigger 2026-08-09T00:33:45Z
-# retrigger-submodules 2026-08-09T00:39:18Z
-# retrigger-javadeps 2026-08-09T00:48:05Z
-# retrigger-streamutils 2026-08-09T00:55:51Z
