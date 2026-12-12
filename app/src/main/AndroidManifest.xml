@@ -247,5 +247,18 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Store port: direct Steam entry (the receipt said "just needs Steam"). -->
+        <activity-alias
+            android:name="com.winlator.cmod.SteamLauncher"
+            android:targetActivity="com.winlator.star.store.SteamMainActivity"
+            android:label="Steam"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
     </application>
 </manifest>
