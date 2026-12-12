@@ -233,12 +233,12 @@
         <service android:name="com.winlator.star.store.SteamForegroundService" android:foregroundServiceType="dataSync" android:exported="false"/>
         <service android:name="com.winlator.star.store.download.DownloadForegroundService" android:foregroundServiceType="dataSync" android:exported="false"/>
 
-        <!-- Store port: minimal entry point (separate launcher icon). Dev: replace with an in-app
-             "Stores" button in MainActivity that starts Gog/Epic/Amazon/SteamMainActivity. -->
+        <!-- Store port: one launcher icon per store (targets are exported=false, aliases expose them). -->
         <activity-alias
             android:name="com.winlator.cmod.StoresLauncher"
             android:targetActivity="com.winlator.star.store.GogMainActivity"
-            android:label="Stores"
+            android:label="@string/store_label_stores"
+            android:icon="@drawable/ic_store_stores"
             android:exported="true"
             android:enabled="true">
             <intent-filter>
@@ -247,11 +247,11 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Store port: direct Steam entry (the receipt said "just needs Steam"). -->
         <activity-alias
             android:name="com.winlator.cmod.SteamLauncher"
             android:targetActivity="com.winlator.star.store.SteamMainActivity"
-            android:label="Steam"
+            android:label="@string/store_label_steam"
+            android:icon="@drawable/ic_store_steam"
             android:exported="true"
             android:enabled="true">
             <intent-filter>
@@ -260,5 +260,31 @@
             </intent-filter>
         </activity-alias>
 
-    </application>
+        <activity-alias
+            android:name="com.winlator.cmod.EpicLauncher"
+            android:targetActivity="com.winlator.star.store.EpicMainActivity"
+            android:label="@string/store_label_epic"
+            android:icon="@drawable/ic_store_epic"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.winlator.cmod.AmazonLauncher"
+            android:targetActivity="com.winlator.star.store.AmazonMainActivity"
+            android:label="@string/store_label_amazon"
+            android:icon="@drawable/ic_store_amazon"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+</application>
 </manifest>

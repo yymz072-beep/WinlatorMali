@@ -722,4 +722,8 @@ E.g. <b>META</b> for <i>META key</i>, \n
     <string name="search_cover_art">Search cover art</string>
     <string name="change_cover_art">Change cover art</string>
     <string name="reset_cover_art">Reset cover art</string>
+    <string name="store_label_steam">Steam</string>
+    <string name="store_label_epic">Epic</string>
+    <string name="store_label_amazon">Amazon</string>
+    <string name="store_label_stores">Stores</string>
 </resources>

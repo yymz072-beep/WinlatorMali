@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.os.Bundle
 import android.os.StatFs
@@ -1301,7 +1303,7 @@ private fun ExePickerDialogGog(
 ) {
     OutlinedAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Select game executable") },
+        title = { Text("Select game executable".cn()) },
         text = {
             Column(
                 modifier = Modifier
@@ -1368,10 +1370,10 @@ private fun InstallConfirmDialog(
             TextButton(
                 onClick = onConfirm,
                 enabled = canInstall,
-            ) { Text("Install", color = if (canInstall) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
+            ) { Text("Install".cn(), color = if (canInstall) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            TextButton(onClick = onDismiss) { Text("Cancel".cn(), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         },
     )
 }
@@ -1403,7 +1405,7 @@ private fun DetailDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            TextButton(onClick = onDismiss) { Text("Close".cn(), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         },
     )
 }

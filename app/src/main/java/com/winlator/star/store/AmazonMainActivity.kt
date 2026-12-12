@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -112,7 +114,7 @@ private fun AmazonLoginCard(onLoginClick: () -> Unit) {
             .padding(40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Amazon Games", fontSize = 32.sp, color = Color(0xFF0055FF), fontWeight = FontWeight.Bold)
+        Text("Amazon Games".cn(), fontSize = 32.sp, color = Color(0xFF0055FF), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
         Text(
             "Sign in to access your Amazon game library",
@@ -125,7 +127,7 @@ private fun AmazonLoginCard(onLoginClick: () -> Unit) {
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0055FF)),
             modifier = Modifier.height(48.dp),
             shape = RoundedCornerShape(8.dp),
-        ) { Text("Login with Amazon", color = Color.White) }
+        ) { Text("Login with Amazon".cn(), color = Color.White) }
     }
 }
 
@@ -142,7 +144,7 @@ private fun AmazonLoggedInCard(
             .padding(40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Amazon Games", fontSize = 32.sp, color = Color(0xFF0055FF), fontWeight = FontWeight.Bold)
+        Text("Amazon Games".cn(), fontSize = 32.sp, color = Color(0xFF0055FF), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
         Text(statusText, fontSize = 13.sp, color = Color(0xFFCCCCCC))
         Spacer(Modifier.height(24.dp))
@@ -151,13 +153,13 @@ private fun AmazonLoggedInCard(
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0055FF)),
             modifier = Modifier.height(48.dp),
             shape = RoundedCornerShape(8.dp),
-        ) { Text("View Game Library", color = Color.White) }
+        ) { Text("View Game Library".cn(), color = Color.White) }
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = onSignOut,
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0055FF)),
             modifier = Modifier.height(48.dp),
             shape = RoundedCornerShape(8.dp),
-        ) { Text("Sign Out", color = Color.White) }
+        ) { Text("Sign Out".cn(), color = Color.White) }
     }
 }

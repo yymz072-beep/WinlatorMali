@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -358,7 +360,7 @@ private fun DownloadManagerScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Downloads & Library") },
+                title = { Text("Downloads & Library".cn()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -368,7 +370,7 @@ private fun DownloadManagerScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = onClear) { Text("Clear ✓") }
+                    TextButton(onClick = onClear) { Text("Clear ✓".cn()) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -507,7 +509,7 @@ private fun DownloadCard(
                                 shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier.height(32.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-                            ) { Text("Launch", style = MaterialTheme.typography.labelSmall) }
+                            ) { Text("Launch".cn(), style = MaterialTheme.typography.labelSmall) }
                             OutlinedButton(
                                 onClick = { onUninstall(entry) },
                                 shape = RoundedCornerShape(8.dp),
@@ -516,7 +518,7 @@ private fun DownloadCard(
                                 ),
                                 modifier = Modifier.height(32.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-                            ) { Text("Uninstall", style = MaterialTheme.typography.labelSmall) }
+                            ) { Text("Uninstall".cn(), style = MaterialTheme.typography.labelSmall) }
                         }
                     }
 
@@ -534,7 +536,7 @@ private fun DownloadCard(
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.height(32.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-                        ) { Text("Dismiss", style = MaterialTheme.typography.labelSmall) }
+                        ) { Text("Dismiss".cn(), style = MaterialTheme.typography.labelSmall) }
                     }
 
                     DownloadState.CANCELLED -> {
@@ -549,7 +551,7 @@ private fun DownloadCard(
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.height(32.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-                        ) { Text("Dismiss", style = MaterialTheme.typography.labelSmall) }
+                        ) { Text("Dismiss".cn(), style = MaterialTheme.typography.labelSmall) }
                     }
                 }
             }
@@ -628,7 +630,7 @@ private fun ActiveContent(
             ),
             modifier = Modifier.height(32.dp),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-        ) { Text("✕ Cancel", style = MaterialTheme.typography.labelSmall) }
+        ) { Text("✕ Cancel".cn(), style = MaterialTheme.typography.labelSmall) }
 
         if (entry.supportsPause) {
             Button(

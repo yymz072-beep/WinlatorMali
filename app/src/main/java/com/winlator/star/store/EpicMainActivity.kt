@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -108,7 +110,7 @@ private fun EpicLoginCard(onLoginClick: () -> Unit) {
             .padding(40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Epic Games", fontSize = 32.sp, color = Color(0xFF0055FF), fontWeight = FontWeight.Bold)
+        Text("Epic Games".cn(), fontSize = 32.sp, color = Color(0xFF0055FF), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
         Text(
             "Sign in to access your Epic game library",
@@ -121,7 +123,7 @@ private fun EpicLoginCard(onLoginClick: () -> Unit) {
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0055FF)),
             modifier = Modifier.height(48.dp),
             shape = RoundedCornerShape(8.dp),
-        ) { Text("Login with Epic Games", color = Color.White) }
+        ) { Text("Login with Epic Games".cn(), color = Color.White) }
     }
 }
 
@@ -138,7 +140,7 @@ private fun EpicLoggedInCard(
             .padding(40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Epic Games", fontSize = 32.sp, color = Color(0xFF0055FF), fontWeight = FontWeight.Bold)
+        Text("Epic Games".cn(), fontSize = 32.sp, color = Color(0xFF0055FF), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
         Text(statusText, fontSize = 13.sp, color = Color(0xFFCCCCCC))
         Spacer(Modifier.height(24.dp))
@@ -147,13 +149,13 @@ private fun EpicLoggedInCard(
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0055FF)),
             modifier = Modifier.height(48.dp),
             shape = RoundedCornerShape(8.dp),
-        ) { Text("View Game Library", color = Color.White) }
+        ) { Text("View Game Library".cn(), color = Color.White) }
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = onSignOut,
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0055FF)),
             modifier = Modifier.height(48.dp),
             shape = RoundedCornerShape(8.dp),
-        ) { Text("Sign Out", color = Color.White) }
+        ) { Text("Sign Out".cn(), color = Color.White) }
     }
 }

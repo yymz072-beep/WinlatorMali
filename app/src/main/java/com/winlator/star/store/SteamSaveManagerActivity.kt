@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -501,7 +503,7 @@ private fun SaveManagerSettingsSection(modifier: Modifier = Modifier) {
                 // OFF → warning confirm. Write + flip only on Continue; Cancel leaves the switch ON.
                 OutlinedAlertDialog(
                     onDismissRequest = { pendingToggle = null },
-                    title = { Text("Turn off auto-backup?") },
+                    title = { Text("Turn off auto-backup?".cn()) },
                     text = {
                         Text(
                             when (prompt.kind) {
@@ -518,10 +520,10 @@ private fun SaveManagerSettingsSection(modifier: Modifier = Modifier) {
                         )
                     },
                     confirmButton = {
-                        TextButton(onClick = { commit(false); pendingToggle = null }) { Text("Continue") }
+                        TextButton(onClick = { commit(false); pendingToggle = null }) { Text("Continue".cn()) }
                     },
                     dismissButton = {
-                        TextButton(onClick = { pendingToggle = null }) { Text("Cancel") }
+                        TextButton(onClick = { pendingToggle = null }) { Text("Cancel".cn()) }
                     },
                 )
             } else {
@@ -529,7 +531,7 @@ private fun SaveManagerSettingsSection(modifier: Modifier = Modifier) {
                 LaunchedEffect(prompt) { commit(true) }
                 OutlinedAlertDialog(
                     onDismissRequest = { pendingToggle = null },
-                    title = { Text("Auto-backup on") },
+                    title = { Text("Auto-backup on".cn()) },
                     text = {
                         Text(
                             when (prompt.kind) {
@@ -541,7 +543,7 @@ private fun SaveManagerSettingsSection(modifier: Modifier = Modifier) {
                         )
                     },
                     confirmButton = {
-                        TextButton(onClick = { pendingToggle = null }) { Text("OK") }
+                        TextButton(onClick = { pendingToggle = null }) { Text("OK".cn()) }
                     },
                 )
             }
@@ -697,7 +699,7 @@ private fun CustomSaveTab(modifier: Modifier = Modifier, columns: Int = 1) {
     backupFor?.let { s ->
         OutlinedAlertDialog(
             onDismissRequest = { backupFor = null },
-            title = { Text("Backup format") },
+            title = { Text("Backup format".cn()) },
             text = {
                 Column {
                     Text(
@@ -712,8 +714,8 @@ private fun CustomSaveTab(modifier: Modifier = Modifier, columns: Int = 1) {
                             .clickable { backupFor = null; runBackup(s, GameSaveBackup.BackupLayout.WINLATOR) }
                             .padding(vertical = 8.dp),
                     ) {
-                        Text("Winlator-native .zip", color = MaterialTheme.colorScheme.primary)
-                        Text("Sibling Winlator / WinNative builds", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text("Winlator-native .zip".cn(), color = MaterialTheme.colorScheme.primary)
+                        Text("Sibling Winlator / WinNative builds".cn(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                     Column(
                         modifier = Modifier
@@ -721,13 +723,13 @@ private fun CustomSaveTab(modifier: Modifier = Modifier, columns: Int = 1) {
                             .clickable { backupFor = null; runBackup(s, GameSaveBackup.BackupLayout.GAMEHUB) }
                             .padding(vertical = 8.dp),
                     ) {
-                        Text("GameHub-compatible .zip", color = MaterialTheme.colorScheme.primary)
-                        Text("GameHub, Proton-based tools (default)", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text("GameHub-compatible .zip".cn(), color = MaterialTheme.colorScheme.primary)
+                        Text("GameHub, Proton-based tools (default)".cn(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { backupFor = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { backupFor = null }) { Text("Cancel".cn()) } },
         )
     }
 
@@ -753,7 +755,7 @@ private fun CustomSaveTab(modifier: Modifier = Modifier, columns: Int = 1) {
     restoreChooser?.let { s ->
         OutlinedAlertDialog(
             onDismissRequest = { restoreChooser = null },
-            title = { Text("Restore saves") },
+            title = { Text("Restore saves".cn()) },
             text = {
                 Column {
                     if (s.hasBackup) {
@@ -763,7 +765,7 @@ private fun CustomSaveTab(modifier: Modifier = Modifier, columns: Int = 1) {
                                 .clickable { restoreChooser = null; restoreFor = s }
                                 .padding(vertical = 8.dp),
                         ) {
-                            Text("Restore latest backup", color = MaterialTheme.colorScheme.primary)
+                            Text("Restore latest backup".cn(), color = MaterialTheme.colorScheme.primary)
                             Text("Backed up ${relTime(s.lastBackupMillis)}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
                     }
@@ -777,13 +779,13 @@ private fun CustomSaveTab(modifier: Modifier = Modifier, columns: Int = 1) {
                             }
                             .padding(vertical = 8.dp),
                     ) {
-                        Text("Restore from a file…", color = MaterialTheme.colorScheme.primary)
-                        Text("Browse for a GameHub or Bannerlator save .zip", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text("Restore from a file…".cn(), color = MaterialTheme.colorScheme.primary)
+                        Text("Browse for a GameHub or Bannerlator save .zip".cn(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { restoreChooser = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { restoreChooser = null }) { Text("Cancel".cn()) } },
         )
     }
 
@@ -886,10 +888,10 @@ private fun CustomSaveRow(
             )
         } else {
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onBackup) { Text("Back up") }
+                TextButton(onClick = onBackup) { Text("Back up".cn()) }
                 // Restore is always available: latest vault snapshot if present, else browse for a
                 // GameHub/Bannerlator save file (the chooser decides).
-                TextButton(onClick = onRestore) { Text("Restore") }
+                TextButton(onClick = onRestore) { Text("Restore".cn()) }
             }
         }
     }

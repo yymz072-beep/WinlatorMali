@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -146,16 +148,16 @@ class SteamGamesActivity : ComponentActivity(), SteamRepository.SteamEventListen
                 if (showSignOutDialog) {
                     OutlinedAlertDialog(
                         onDismissRequest = { showSignOutDialog = false },
-                        title = { Text("Sign out of Steam?") },
-                        text = { Text("Your saved login will be removed. You will need to sign in again.") },
+                        title = { Text("Sign out of Steam?".cn()) },
+                        text = { Text("Your saved login will be removed. You will need to sign in again.".cn()) },
                         confirmButton = {
                             TextButton(onClick = {
                                 showSignOutDialog = false
                                 Thread { SteamRepository.getInstance().logout() }.start()
-                            }) { Text("Sign Out") }
+                            }) { Text("Sign Out".cn()) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showSignOutDialog = false }) { Text("Cancel") }
+                            TextButton(onClick = { showSignOutDialog = false }) { Text("Cancel".cn()) }
                         },
                     )
                 }
@@ -576,7 +578,7 @@ private fun GameListItem(
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.height(32.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-                        ) { Text("Launch / Add", style = MaterialTheme.typography.labelSmall) }
+                        ) { Text("Launch / Add".cn(), style = MaterialTheme.typography.labelSmall) }
                         OutlinedButton(
                             onClick = onUninstall,
                             shape = RoundedCornerShape(8.dp),
@@ -585,7 +587,7 @@ private fun GameListItem(
                             ),
                             modifier = Modifier.height(32.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-                        ) { Text("Uninstall", style = MaterialTheme.typography.labelSmall) }
+                        ) { Text("Uninstall".cn(), style = MaterialTheme.typography.labelSmall) }
                     }
                 }
             }

@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -890,7 +892,7 @@ private fun GogUpdatesContent(
 ) {
     // Not installed yet — just the muted hint, no buttons.
     if (!installed) {
-        StoreStatusText("Install the game first to check for updates.")
+        StoreStatusText("Install the game first to check for updates.".cn())
         return
     }
 
@@ -919,7 +921,7 @@ private fun GogDlcContent(dlcJson: String?) {
         else runCatching { org.json.JSONArray(dlcJson) }.getOrNull()
     }
     if (arr == null || arr.length() == 0) {
-        StoreStatusText("No DLCs in your library for this game")
+        StoreStatusText("No DLCs in your library for this game".cn())
         return
     }
 
@@ -1018,7 +1020,7 @@ private fun ExePickerDialogGame(
 ) {
     OutlinedAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Select game executable") },
+        title = { Text("Select game executable".cn()) },
         text = {
             Column {
                 candidates.forEach { path ->

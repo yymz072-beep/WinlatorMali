@@ -64,6 +64,12 @@ object GoldbergComponent {
     const val CATALOG_URL =
         "https://raw.githubusercontent.com/The412Banner/winlator-contents/main/goldberg.json"
 
+    /** Mirrors tried in order — GitHub raw first, then jsDelivr's CDN copy. */
+    private val CATALOG_URLS = listOf(
+        CATALOG_URL,
+        "https://cdn.jsdelivr.net/gh/The412Banner/winlator-contents@main/goldberg.json",
+    )
+
     /** A file that only exists once the package is extracted — the install marker. */
     private const val MARKER_REL = "regular/x64/steam_api64.dll"
 
@@ -95,8 +101,11 @@ object GoldbergComponent {
 
     /** Fetch + parse goldberg.json (network only). Null on failure. */
     fun loadCatalog(): Catalog? {
-        val json = Downloader.downloadString(CATALOG_URL) ?: return null
-        return parse(json)
+        for (u in CATALOG_URLS) {
+            val json = runCatching { Downloader.downloadString(u) }.getOrNull() ?: continue
+            parse(json)?.let { return it }
+        }
+        return null
     }
 
     /** Async catalog load; result on the main thread. */

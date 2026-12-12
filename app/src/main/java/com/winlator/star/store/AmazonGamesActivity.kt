@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
@@ -1380,10 +1382,10 @@ private fun InstallConfirmDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onConfirm) { Text("Install") }
+            Button(onClick = onConfirm) { Text("Install".cn()) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Cancel".cn()) }
         },
     )
 }
@@ -1432,10 +1434,10 @@ private fun GameDetailDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close".cn()) } },
         dismissButton = {
             if (installedDir != null) {
-                TextButton(onClick = onUninstall) { Text("Uninstall") }
+                TextButton(onClick = onUninstall) { Text("Uninstall".cn()) }
             }
         },
     )
@@ -1451,7 +1453,7 @@ private fun ExePickerDialog(
 ) {
     OutlinedAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Select game executable") },
+        title = { Text("Select game executable".cn()) },
         text = {
             Column(
                 modifier = Modifier

@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -112,7 +114,7 @@ private fun GogLoginCard(onLoginClick: () -> Unit) {
             onClick = onLoginClick,
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0055FF)),
             shape = RoundedCornerShape(8.dp),
-        ) { Text("Login with GOG", color = Color.White) }
+        ) { Text("Login with GOG".cn(), color = Color.White) }
     }
 }
 
@@ -137,12 +139,12 @@ private fun GogLoggedInCard(
             onClick = onViewLibrary,
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0055FF)),
             shape = RoundedCornerShape(8.dp),
-        ) { Text("View Game Library", color = Color.White) }
+        ) { Text("View Game Library".cn(), color = Color.White) }
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = onSignOut,
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0055FF)),
             shape = RoundedCornerShape(8.dp),
-        ) { Text("Sign Out", color = Color.White) }
+        ) { Text("Sign Out".cn(), color = Color.White) }
     }
 }

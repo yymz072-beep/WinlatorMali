@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
@@ -944,11 +946,11 @@ private fun AmazonDlcContent(
     }
 
     if (parseError) {
-        StoreStatusText("Error reading DLC data")
+        StoreStatusText("Error reading DLC data".cn())
         return
     }
     if (dlcArr == null || dlcArr.length() == 0) {
-        StoreStatusText("No DLCs in your library for this game")
+        StoreStatusText("No DLCs in your library for this game".cn())
         return
     }
 

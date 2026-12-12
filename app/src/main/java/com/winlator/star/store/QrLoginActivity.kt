@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -311,7 +313,7 @@ private fun QrLoginScreen(
                 onClick = onRetry,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 shape = RoundedCornerShape(8.dp),
-            ) { Text("Retry") }
+            ) { Text("Retry".cn()) }
             Spacer(Modifier.height(8.dp))
         }
 

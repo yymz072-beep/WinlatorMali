@@ -1,5 +1,7 @@
 package com.winlator.star.store.compose
 
+import com.winlator.star.cn
+
 import android.app.Activity
 import android.content.Intent
 import androidx.compose.foundation.clickable
@@ -116,7 +118,7 @@ fun ContainerPickerDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Cancel".cn()) }
         },
     )
 }
@@ -131,36 +133,37 @@ fun AddResultDialog(
     if (result.success) {
         OutlinedAlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Added to Shortcuts") },
+            title = { Text("Added to Shortcuts".cn()) },
             text = { Text("\"${result.gameName}\" is ready in Shortcuts.") },
             confirmButton = {
-                TextButton(onClick = onOpenShortcuts) { Text("Open Shortcuts") }
+                TextButton(onClick = onOpenShortcuts) { Text("Open Shortcuts".cn()) }
             },
             dismissButton = {
-                TextButton(onClick = onDismiss) { Text("Close") }
+                TextButton(onClick = onDismiss) { Text("Close".cn()) }
             },
         )
     } else {
         OutlinedAlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Couldn't add shortcut") },
+            title = { Text("Couldn't add shortcut".cn()) },
             text = { Text(result.message) },
             confirmButton = {
-                TextButton(onClick = onDismiss) { Text("OK") }
+                TextButton(onClick = onDismiss) { Text("OK".cn()) }
             },
         )
     }
 }
 
 /**
- * Jumps back to the main app on the Shortcuts (Games) screen. CLEAR_TOP pops
- * the store activities off the task; SINGLE_TOP delivers the extra to the
- * existing MainActivity via onNewIntent, which navigates to the route.
+ * Jumps back to the main app on the Shortcuts (Games) screen. The Mali
+ * MainActivity reads `selected_menu_item_id` in onCreate and routes to the
+ * matching drawer entry, so CLEAR_TOP (standard launch mode → recreated, not
+ * onNewIntent) is what actually lands the user on Shortcuts.
  */
 fun openShortcutsScreen(activity: Activity) {
     activity.startActivity(
-        // WinlatorMali is Fragment-based and has no EXTRA_OPEN_SCREEN; just bring the app to front.
         Intent(activity, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            .putExtra("selected_menu_item_id", com.winlator.cmod.R.id.main_menu_shortcuts)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
     )
 }

@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -269,7 +271,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                 if (showCloudDisclaimer) {
                     OutlinedAlertDialog(
                         onDismissRequest = { showCloudDisclaimer = false; pendingCloudMove = null },
-                        title = { Text("Third-party cloud sync") },
+                        title = { Text("Third-party cloud sync".cn()) },
                         text = {
                             Text(
                                 "Steam Cloud save syncing here is handled by a third-party tool, not " +
@@ -283,13 +285,13 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                                 setCloudDisclaimerAccepted()
                                 pendingCloudMove?.let { prepareCloudConfirm(it) }
                                 pendingCloudMove = null
-                            }) { Text("I understand") }
+                            }) { Text("I understand".cn()) }
                         },
                         dismissButton = {
                             TextButton(onClick = {
                                 showCloudDisclaimer = false
                                 pendingCloudMove = null
-                            }) { Text("Cancel") }
+                            }) { Text("Cancel".cn()) }
                         },
                     )
                 }
@@ -376,7 +378,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                         title = { Text("Steam Emulator (Goldberg)") },
                         text = { Text(msg) },
                         confirmButton = {
-                            TextButton(onClick = { goldbergMessage = null }) { Text("OK") }
+                            TextButton(onClick = { goldbergMessage = null }) { Text("OK".cn()) }
                         },
                     )
                 }
@@ -1200,7 +1202,7 @@ private fun SteamGameDetailScreen(
                     onClick = onDlcLineClick,
                     modifier = Modifier.padding(top = 6.dp),
                 ) {
-                    Text("Choose DLC")
+                    Text("Choose DLC".cn())
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -1296,7 +1298,7 @@ private fun SteamGameDetailScreen(
                 enabled = launchBtnEnabled,
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(10.dp),
-            ) { Text("Launch", maxLines = 1) }
+            ) { Text("Launch".cn(), maxLines = 1) }
         }
 
         if (goldbergVisible) {
@@ -1376,7 +1378,7 @@ private fun SteamGameDetailScreen(
                     onClick = onDismissDlcSheet,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
-                ) { Text("Done") }
+                ) { Text("Done".cn()) }
             }
         }
     }
@@ -1604,7 +1606,7 @@ private fun CloudSavesSection(
                     onClick = onSetUp,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
-                ) { Text("Set up in a container", maxLines = 1) }
+                ) { Text("Set up in a container".cn(), maxLines = 1) }
             }
 
             else -> {
@@ -1627,7 +1629,7 @@ private fun CloudSavesSection(
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
-                ) { Text("⬇ Sync from Cloud", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                ) { Text("⬇ Sync from Cloud".cn(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = "Bring your Steam Cloud saves down and into this game.",
@@ -1641,7 +1643,7 @@ private fun CloudSavesSection(
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
-                ) { Text("⬆ Sync to Cloud", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                ) { Text("⬆ Sync to Cloud".cn(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = "Send this game's current saves up to Steam Cloud.",
@@ -1687,14 +1689,14 @@ private fun CloudSavesSection(
                             enabled = !busy,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                        ) { Text("⬇ Download", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        ) { Text("⬇ Download".cn(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
 
                         OutlinedButton(
                             onClick = onUpload,
                             enabled = !busy,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                        ) { Text("⬆ Upload", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        ) { Text("⬆ Upload".cn(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
 
                     // Container row — Apply (Library → Container) / Collect (Container → Library).
@@ -1711,14 +1713,14 @@ private fun CloudSavesSection(
                             enabled = !busy,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                        ) { Text("→ Apply", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        ) { Text("→ Apply".cn(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
 
                         OutlinedButton(
                             onClick = onCollect,
                             enabled = !busy,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                        ) { Text("← Collect", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        ) { Text("← Collect".cn(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
 
@@ -1830,7 +1832,7 @@ private fun CloudConfirmDialog(
             TextButton(onClick = onConfirm) { Text(action) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Cancel".cn()) }
         },
     )
 }
@@ -1871,7 +1873,7 @@ private fun DownloadSpeedPickerDialog(
 
     OutlinedAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Download speed") },
+        title = { Text("Download speed".cn()) },
         text = {
             Column {
                 options.forEachIndexed { index, (label, _) ->
@@ -1939,11 +1941,11 @@ private fun DownloadSpeedPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = { onDownload(options[selected].second, debugLog) }) {
-                Text("Download")
+                Text("Download".cn())
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Cancel".cn()) }
         },
     )
 }

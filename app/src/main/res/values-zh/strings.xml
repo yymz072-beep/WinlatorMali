@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_label_steam">Steam</string>
+    <string name="store_label_epic">Epic</string>
+    <string name="store_label_amazon">亚马逊</string>
+    <string name="store_label_stores">商店</string>
+</resources>

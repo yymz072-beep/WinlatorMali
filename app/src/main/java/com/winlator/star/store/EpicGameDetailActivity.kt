@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.SharedPreferences
@@ -818,7 +820,7 @@ private fun EpicGameDetailScreen(
         StoreSection(title = "Updates") {
             val installed = prefs.getString("epic_exe_$appName", null) != null
             if (!installed) {
-                StoreStatusText("Install the game first to check for updates.")
+                StoreStatusText("Install the game first to check for updates.".cn())
             } else {
                 val displayText = if (updateStatusText.isNotEmpty()) updateStatusText
                 else {
@@ -848,13 +850,13 @@ private fun EpicGameDetailScreen(
         // DLC
         StoreSection(title = "DLC") {
             if (dlcJson.isNullOrEmpty() || dlcJson == "[]") {
-                StoreStatusText("No DLCs in your library for this game")
+                StoreStatusText("No DLCs in your library for this game".cn())
             } else {
                 val arr = runCatching { org.json.JSONArray(dlcJson) }.getOrNull()
                 if (arr == null) {
-                    StoreStatusText("Error reading DLC data")
+                    StoreStatusText("Error reading DLC data".cn())
                 } else if (arr.length() == 0) {
-                    StoreStatusText("No DLCs in your library for this game")
+                    StoreStatusText("No DLCs in your library for this game".cn())
                 } else {
                     Text(
                         text = "${arr.length()} DLC${if (arr.length() == 1) "" else "s"} owned",

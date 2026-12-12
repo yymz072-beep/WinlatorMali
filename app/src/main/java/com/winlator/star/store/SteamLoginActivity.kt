@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -258,7 +260,7 @@ private fun SteamGuardDialog(
                 OutlinedTextField(
                     value = code,
                     onValueChange = { code = it.take(5) },
-                    label = { Text("Code") },
+                    label = { Text("Code".cn()) },
                     singleLine = true,
                     placeholder = { Text(if (title.contains("Authenticator")) "5-digit code" else "5-character code") },
                     keyboardOptions = KeyboardOptions(
@@ -273,12 +275,12 @@ private fun SteamGuardDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = onCancel) { Text("Cancel") }
+                    TextButton(onClick = onCancel) { Text("Cancel".cn()) }
                     Spacer(Modifier.width(8.dp))
                     Button(
                         onClick = { onSubmit(code.trim()) },
                         enabled = code.trim().isNotEmpty(),
-                    ) { Text("Submit") }
+                    ) { Text("Submit".cn()) }
                 }
             }
         }
@@ -321,7 +323,7 @@ private fun SteamLoginScreen(
         OutlinedTextField(
             value = username,
             onValueChange = onUsernameChange,
-            label = { Text("Username") },
+            label = { Text("Username".cn()) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             modifier = Modifier.fillMaxWidth(),
@@ -331,7 +333,7 @@ private fun SteamLoginScreen(
         OutlinedTextField(
             value = password,
             onValueChange = onPasswordChange,
-            label = { Text("Password") },
+            label = { Text("Password".cn()) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
@@ -348,7 +350,7 @@ private fun SteamLoginScreen(
             enabled = !isLoading,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(8.dp),
-        ) { Text("Sign In") }
+        ) { Text("Sign In".cn()) }
         Spacer(Modifier.height(12.dp))
 
         // QR sign-in re-enabled: a QR-originated session stores the same
@@ -358,7 +360,7 @@ private fun SteamLoginScreen(
         // advisory to fall back to username + password if downloads or the
         // session keep dropping after signing in this way.
         TextButton(onClick = onQrClick) {
-            Text("Sign in with QR Code")
+            Text("Sign in with QR Code".cn())
         }
         Spacer(Modifier.height(16.dp))
 
