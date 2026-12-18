@@ -456,15 +456,15 @@ object SteamDepotDownloader {
                 "maxDecompress=$maxDecompress, maxFileWrites=$maxFileWrites, androidEmulation=true, debug=$verbose)")
         val downloader = try {
             DepotDownloader(
-                steamClient,
-                licenses,
-                verbose,       // debug (gated: BuildConfig.DEBUG || user "Log debug session")
-                false,         // useLanCache
-                maxDownloads,  // maxDownloads (cores × tier download ratio)
-                maxDecompress, // maxDecompress (cores × tier decompress ratio — bounds the big buffers)
-                maxFileWrites, // maxFileWrites (tied to maxDecompress; was 100, mislabeled "progressUpdateInterval")
-                true,          // androidEmulation
-                null,          // parentJob
+                steamClient = steamClient,
+                licenses = licenses,
+                debug = verbose,
+                useLanCache = false,
+                maxDownloads = maxDownloads,
+                maxDecompress = maxDecompress,
+                androidEmulation = true,
+                parentJob = null,
+                skipLargeFileAllocation = true,
             )
         } catch (e: Exception) {
             dlog("FAIL: DepotDownloader constructor threw")
