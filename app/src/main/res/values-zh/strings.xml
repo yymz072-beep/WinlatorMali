@@ -4,4 +4,13 @@
     <string name="store_label_epic">Epic</string>
     <string name="store_label_amazon">亚马逊</string>
     <string name="store_label_stores">商店</string>
+    <string name="shortcuts">快捷方式</string>
+    <string name="containers">容器</string>
+    <string name="input_controls">输入控制</string>
+    <string name="contents">内容</string>
+    <string name="file_manager">文件管理器</string>
+    <string name="manage_graphics_drivers">管理显卡驱动</string>
+    <string name="adrenotools_gpu_drivers">Adreno GPU 驱动</string>
+    <string name="settings">设置</string>
+    <string name="about">关于</string>
 </resources>
