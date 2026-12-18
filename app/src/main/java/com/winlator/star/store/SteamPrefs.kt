@@ -112,6 +112,19 @@ object SteamPrefs {
     }
 
     /** Wipe all Steam credentials and session state. */
+    // ── Achievement sync-back (safety gate, default OFF) ─────────────────────
+    private const val K_ACHV_SYNCBACK = "achievement_syncback_enabled"
+
+    fun isAchievementSyncBackEnabled(ctx: Context): Boolean {
+        init(ctx)
+        return prefs.getBoolean(K_ACHV_SYNCBACK, false)
+    }
+
+    fun setAchievementSyncBackEnabled(ctx: Context, v: Boolean) {
+        init(ctx)
+        prefs.edit().putBoolean(K_ACHV_SYNCBACK, v).apply()
+    }
+
     fun clear() {
         prefs.edit()
             .remove(K_USERNAME)
