@@ -8,6 +8,9 @@ add_subdirectory(OpenXR-SDK)
 add_subdirectory(patchelf)
 add_subdirectory(adrenotools)
 
+# bl-steam-host: genuine Steam session host (loads Valve's androidarm64 libsteamclient.so at runtime).
+add_subdirectory(bl-steam-host)
+
 # Add Winlator shared library
 add_library(winlator SHARED
         xr/engine.c
