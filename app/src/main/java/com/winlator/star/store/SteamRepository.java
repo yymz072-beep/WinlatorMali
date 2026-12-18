@@ -232,6 +232,12 @@ public final class SteamRepository {
 
     public SteamCloud     getSteamCloud()     { return steamCloud; }
     public SteamUserStats getSteamUserStats() { return steamUserStats; }
+
+    /**
+     * Store-port shim: this build drives Steam through JavaSteam, not the Rust CM
+     * engine, so the engine-agnostic callers take the JVM path.
+     */
+    public boolean isRustEngine() { return false; }
     public CallbackManager getCallbackManager() { return manager; }
 
     // -------------------------------------------------------------------------
