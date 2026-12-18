@@ -4,6 +4,10 @@
     <group android:checkableBehavior="single">
         <item android:icon="@drawable/icon_shortcut" android:id="@+id/main_menu_shortcuts" android:title="@string/shortcuts" />
         <item android:icon="@drawable/icon_container" android:id="@+id/main_menu_containers" android:title="@string/containers" />
+        <item android:icon="@drawable/ic_store_steam" android:id="@+id/main_menu_steam" android:title="@string/store_label_steam" />
+        <item android:icon="@drawable/ic_store_stores" android:id="@+id/main_menu_stores" android:title="@string/store_label_stores" />
+        <item android:icon="@drawable/ic_store_epic" android:id="@+id/main_menu_epic" android:title="@string/store_label_epic" />
+        <item android:icon="@drawable/ic_store_amazon" android:id="@+id/main_menu_amazon" android:title="@string/store_label_amazon" />
         <item android:icon="@drawable/icon_input_controls" android:id="@+id/main_menu_input_controls" android:title="@string/input_controls" />
         <item android:icon="@drawable/icon_open" android:id="@+id/main_menu_contents" android:title="@string/contents"/>
         <item android:icon="@drawable/ic_community_configs" android:id="@+id/main_menu_community_configs" android:title="Community Configs" />
