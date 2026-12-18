@@ -226,8 +226,13 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
     implementation 'io.coil-kt:coil-compose:2.6.0'
     implementation 'com.google.zxing:core:3.5.3'
-    implementation 'io.github.joshuatam:javasteam:1.8.0.1-26-20260801.180149-1'
-    implementation 'io.github.joshuatam:javasteam-depotdownloader:1.8.0.1-26-20260801.180149-1'
+    implementation('io.github.joshuatam:javasteam:1.8.0.1-26-20260801.180149-1') {
+        // The app already ships okhttp-android 5.1.0; the fork's POM also pulls the JVM variant.
+        exclude group: 'com.squareup.okhttp3'
+    }
+    implementation('io.github.joshuatam:javasteam-depotdownloader:1.8.0.1-26-20260801.180149-1') {
+        exclude group: 'com.squareup.okhttp3'
+    }
     debugImplementation 'androidx.compose.ui:ui-tooling'
 }
 
