@@ -246,6 +246,19 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             case R.id.main_menu_containers:
                 show(new ContainersFragment(), false);  // Forward animation
                 break;
+            case R.id.main_menu_steam:
+                // Store port: the Steam store/login/library lives in the star package.
+                startActivity(new android.content.Intent(this, com.winlator.star.store.SteamMainActivity.class));
+                break;
+            case R.id.main_menu_stores:
+                startActivity(new android.content.Intent(this, com.winlator.star.store.GogMainActivity.class));
+                break;
+            case R.id.main_menu_epic:
+                startActivity(new android.content.Intent(this, com.winlator.star.store.EpicMainActivity.class));
+                break;
+            case R.id.main_menu_amazon:
+                startActivity(new android.content.Intent(this, com.winlator.star.store.AmazonMainActivity.class));
+                break;
             case R.id.main_menu_input_controls:
                 show(new InputControlsFragment(selectedProfileId), false);  // Forward animation
                 break;
