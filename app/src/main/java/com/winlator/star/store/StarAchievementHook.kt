@@ -104,6 +104,7 @@ object StarAchievementHook {
         (v * (overlay?.resources?.displayMetrics?.density ?: 1f)).toInt()
 
     /** Adds the pill strip to the game activity's window (no SYSTEM_ALERT_WINDOW needed). */
+    @JvmStatic
     fun attach(activity: Activity) {
         try {
             if (overlay != null) return
@@ -126,6 +127,7 @@ object StarAchievementHook {
     }
 
     /** Arms the watcher when the launched shortcut belongs to Steam and we know its app id. */
+    @JvmStatic
     fun start(activity: Activity, shortcut: Shortcut?, container: Container?) {
         try {
             stopWatcherOnly()
@@ -160,6 +162,7 @@ object StarAchievementHook {
         startedAppId = -1
     }
 
+    @JvmStatic
     fun stop() {
         stopWatcherOnly()
         try {
