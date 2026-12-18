@@ -62,6 +62,7 @@ import com.google.android.material.navigation.NavigationView;
 import com.winlator.cmod.container.Container;
 import com.winlator.cmod.container.ContainerManager;
 import com.winlator.cmod.container.Shortcut;
+import com.winlator.star.store.StarAchievementHook;
 import com.winlator.cmod.contentdialog.ContentDialog;
 import com.winlator.cmod.contentdialog.DXVKConfigDialog;
 import com.winlator.cmod.contentdialog.DebugDialog;
@@ -330,6 +331,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         
         setContentView(R.layout.xserver_display_activity);
 
+        // Store port: in-game Steam achievement pills (additive overlay on this window).
+        StarAchievementHook.attach(this);
+
         preloaderDialog = new PreloaderDialog(this);
         preferences = PreferenceManager.getDefaultSharedPreferences(this);
 
@@ -496,6 +500,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         if (shortcutPath != null && !shortcutPath.isEmpty()) {
             shortcut = new Shortcut(container, new File(shortcutPath));
         }
+
+        // Store port: arm the Goldberg/GSE achievement watcher for this launch.
+        StarAchievementHook.start(this, shortcut, container);
 
 
         taskAffinityMask = (short) ProcessHelper.getAffinityMask(container.getCPUList(true));
@@ -885,6 +892,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
     @Override
     protected void onDestroy() {
+        StarAchievementHook.stop();
         if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
         if (hudDataSource != null) {
             hudDataSource.stop();
