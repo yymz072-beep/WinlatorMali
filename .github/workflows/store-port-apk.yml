@@ -29,6 +29,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # JavaSteam: GameNative's fork ships storeUserStats() (achievement sync-back) and the
+      # disk-spooled depot pipeline. Not on Maven Central — pull Bannerlator's vendored artifacts
+      # into the local repo declared in settings.gradle.
+      - name: Vendor GameNative JavaSteam jars
+        run: |
+          base=https://raw.githubusercontent.com/The412Banner/Bannerlator/main/vendor/maven/io/github/joshuatam
+          v=1.8.0.1-26-20260801.180149-1
+          for a in javasteam javasteam-depotdownloader; do
+            d="vendor/maven/io/github/joshuatam/$a/$v"
+            mkdir -p "$d"
+            for ext in jar pom; do
+              curl -sfL --retry 5 --retry-all-errors "$base/$a/1.8.0.1-26-SNAPSHOT/$a-$v.$ext" -o "$d/$a-$v.$ext"
+            done
+          done
+          find vendor/maven -type f -exec ls -l {} \;
       # The runner image already ships the Android SDK + cmdline-tools; android-actions/setup-android@v3
       # fails on current images ("Failed to find package 'tools'"), so install what we need directly.
       - name: Install pinned NDK + CMake + build-tools
