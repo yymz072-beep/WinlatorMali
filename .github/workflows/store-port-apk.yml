@@ -37,7 +37,7 @@ jobs:
           base=https://raw.githubusercontent.com/The412Banner/Bannerlator/main/vendor/maven/io/github/joshuatam
           v=1.8.0.1-26-20260801.180149-1
           for a in javasteam javasteam-depotdownloader; do
-            d="vendor/maven/io/github/joshuatam/$a/$v"
+            d="vendor/maven/io/github/joshuatam/$a/1.8.0.1-26-SNAPSHOT"
             mkdir -p "$d"
             for ext in jar pom; do
               curl -sfL --retry 5 --retry-all-errors "$base/$a/1.8.0.1-26-SNAPSHOT/$a-$v.$ext" -o "$d/$a-$v.$ext"
