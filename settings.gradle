@@ -16,6 +16,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Vendored GameNative JavaSteam fork (achievement storeUserStats + disk-spooled depot engine).
+        maven { url = uri("${rootDir}/vendor/maven") }
     }
 }
 
