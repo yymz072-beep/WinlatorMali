@@ -226,8 +226,8 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
     implementation 'io.coil-kt:coil-compose:2.6.0'
     implementation 'com.google.zxing:core:3.5.3'
-    implementation 'in.dragonbra:javasteam:1.8.0'
-    implementation 'in.dragonbra:javasteam-depotdownloader:1.8.0'
+    implementation 'io.github.joshuatam:javasteam:1.8.0.1-26-20260801.180149-1'
+    implementation 'io.github.joshuatam:javasteam-depotdownloader:1.8.0.1-26-20260801.180149-1'
     debugImplementation 'androidx.compose.ui:ui-tooling'
 }
 
