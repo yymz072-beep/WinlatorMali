@@ -839,7 +839,7 @@ private fun AmazonGameDetailScreen(
         StoreActionRow {
             if (launchBtnVisible) {
                 StoreActionButton(
-                    text = "Launch",
+                    text = "Launch".cn(),
                     onClick = onLaunchClick,
                     modifier = Modifier.weight(1f),
                     enabled = launchBtnEnabled,
@@ -856,14 +856,14 @@ private fun AmazonGameDetailScreen(
             }
             if (setExeBtnVisible) {
                 StoreActionButton(
-                    text = "Set .exe…",
+                    text = "Set .exe…".cn(),
                     onClick = onSetExeClick,
                     modifier = Modifier.weight(1f),
                 )
             }
             if (uninstallBtnVisible) {
                 StoreActionButton(
-                    text = "Uninstall",
+                    text = "Uninstall".cn(),
                     onClick = onUninstallClick,
                     modifier = Modifier.weight(1f),
                     destructive = true,
@@ -872,7 +872,7 @@ private fun AmazonGameDetailScreen(
         }
 
         // Updates
-        StoreSection(title = "Updates") {
+        StoreSection(title = "Updates".cn()) {
             AmazonUpdatesContent(
                 updateStatusText = updateStatusText,
                 checkUpdatesEnabled = checkUpdatesEnabled,
@@ -883,7 +883,7 @@ private fun AmazonGameDetailScreen(
         }
 
         // DLC
-        StoreSection(title = "DLC") {
+        StoreSection(title = "DLC".cn()) {
             AmazonDlcContent(
                 dlcJson = dlcJson,
                 onDlcInstall = onDlcInstall,
@@ -914,14 +914,14 @@ private fun AmazonUpdatesContent(
     Spacer(Modifier.height(8.dp))
     if (updateBtnVisible) {
         StoreActionButton(
-            text = "Update Now",
+            text = "Update Now".cn(),
             onClick = onUpdateNowClick,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
     }
     StoreActionButton(
-        text = "Check for Updates",
+        text = "Check for Updates".cn(),
         onClick = onCheckUpdatesClick,
         modifier = Modifier.fillMaxWidth(),
         enabled = checkUpdatesEnabled,
