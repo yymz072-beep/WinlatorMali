@@ -365,7 +365,7 @@ private fun DownloadManagerScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "Back".cn(),
                         )
                     }
                 },
@@ -388,7 +388,7 @@ private fun DownloadManagerScreen(
         ) {
             if (entries.isEmpty()) {
                 Text(
-                    text = "No downloads or installed games yet.",
+                    text = "No downloads or installed games yet.".cn(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
@@ -491,13 +491,13 @@ private fun DownloadCard(
                         // entry.updateAvailable gets the same marker.
                         if (entry.updateAvailable) {
                             Text(
-                                text = "● Installed — Update available",
+                                text = "● Installed — Update available".cn(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = UPDATE_AMBER,
                             )
                         } else {
                             Text(
-                                text = "● Installed",
+                                text = "● Installed".cn(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = INSTALLED_GREEN,
                             )
@@ -541,7 +541,7 @@ private fun DownloadCard(
 
                     DownloadState.CANCELLED -> {
                         Text(
-                            text = "Cancelled",
+                            text = "Cancelled".cn(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
