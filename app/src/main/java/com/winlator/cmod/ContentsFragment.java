@@ -75,6 +75,17 @@ public class ContentsFragment extends Fragment {
         super.onDestroy();
     }
 
+    /** Concatenates two JSON catalog arrays; either may be null. */
+    private static String mergeCatalogs(String a, String b) {
+        if (a == null && b == null) return null;
+        try {
+            org.json.JSONArray out = new org.json.JSONArray();
+            if (a != null) { org.json.JSONArray ja = new org.json.JSONArray(a); for (int i = 0; i < ja.length(); i++) out.put(ja.get(i)); }
+            if (b != null) { org.json.JSONArray jb = new org.json.JSONArray(b); for (int i = 0; i < jb.length(); i++) out.put(jb.get(i)); }
+            return out.toString();
+        } catch (Exception e) { return a != null ? a : b; }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
@@ -83,10 +94,13 @@ public class ContentsFragment extends Fragment {
         new Thread(() -> {
             String contentsURL = sp.getString("downloadable_contents_url", ContentsManager.REMOTE_PROFILES);
             String json = Downloader.downloadString(contentsURL);
+            String extra = Downloader.downloadString(ContentsManager.EXTRA_PROFILES);
+            json = mergeCatalogs(json, extra);
             if (json == null)
                 return;
+            String merged = json;
             getActivity().runOnUiThread(() -> {
-                manager.setRemoteProfiles(json);
+                manager.setRemoteProfiles(merged);
                 loadContentList();
             });
         }).start();
