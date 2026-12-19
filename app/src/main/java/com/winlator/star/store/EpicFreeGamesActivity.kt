@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -304,14 +306,14 @@ private fun EpicFreeGamesScreen(
                 modifier = Modifier.height(40.dp),
             ) { Text("\u2190", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp) }
             Text(
-                text = "Free Games",
+                text = "Free Games".cn(),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = StoreStyle.accent(Store.EPIC), // Epic brand blue (store identity)
                 modifier = Modifier.weight(1f).padding(start = 12.dp),
             )
             Text(
-                text = "EPIC",
+                text = "EPIC".cn(),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
