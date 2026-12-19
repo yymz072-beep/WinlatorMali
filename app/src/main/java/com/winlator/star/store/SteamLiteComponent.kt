@@ -109,12 +109,14 @@ object SteamLiteComponent {
     )
 
     /** Global install dir the RealSteam launch branch stages from. */
+    @JvmStatic
     fun installDir(context: Context): File = File(context.filesDir, "imagefs/opt/steamlite")
 
     /** The extracted agent binary (`steam.exe`) — also the install marker. */
     fun agentExe(context: Context): File = File(installDir(context), MARKER_REL)
 
     /** True once the package is downloaded + extracted. */
+    @JvmStatic
     fun isInstalled(context: Context): Boolean = agentExe(context).isFile
 
     /**
