@@ -1256,6 +1256,31 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             guestProgramLauncherComponent.setContainer(this.container);
             guestProgramLauncherComponent.setWineInfo(this.wineInfo);
 
+            // Store port: SteamLite staging when the shortcut is a store Steam game and the package is installed.
+            try {
+                int slAppId = resolveSteamLiteAppId();
+                if (slAppId > 0 && com.winlator.star.store.SteamLiteComponent.isInstalled(this)) {
+                    com.winlator.star.store.SteamDatabase.GameRow row =
+                            com.winlator.star.store.SteamRepository.getInstance().getDatabase().getGame(slAppId);
+                    if (row != null) {
+                        File steamLiteDir = com.winlator.star.store.SteamLiteComponent.installDir(this);
+                        File driveC = new File(imageFs.wineprefix, "drive_c");
+                        String folder = (row.installDir != null && !row.installDir.isEmpty()) ? row.installDir : String.valueOf(slAppId);
+                        File hostInstall = new File(new File(getFilesDir(), "imagefs/steam_games"), folder);
+                        com.winlator.star.store.RealSteamLauncher.Plan plan = com.winlator.star.store.RealSteamLauncher.prepare(
+                                this, driveC, steamLiteDir, shortcut, slAppId, row.name, hostInstall.getAbsolutePath(),
+                                false, -1, row.installDir, false);
+                        if (plan != null) {
+                            steamLitePlan = plan;
+                            envVars.putAll(plan.env);
+                            android.util.Log.i("BH_STEAMLITE", "plan armed for appId=" + slAppId);
+                        }
+                    }
+                }
+            } catch (Throwable t) {
+                android.util.Log.w("BH_STEAMLITE", "staging skipped: " + t.getMessage());
+            }
+
             String guestExecutable = "wine explorer /desktop=shell," + xServer.screenInfo + " " + getWineStartCommand();
 
             guestProgramLauncherComponent.setGuestExecutable(guestExecutable);
@@ -2282,7 +2307,25 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
    }
 
+    private com.winlator.star.store.RealSteamLauncher.Plan steamLitePlan;
+
+    private int resolveSteamLiteAppId() {
+        if (shortcut == null) return -1;
+        try {
+            String extra = shortcut.getExtra("steam_appid", "");
+            if (extra != null && !extra.trim().isEmpty()) return Integer.parseInt(extra.trim());
+        } catch (Throwable ignored) {}
+        try {
+            return Integer.parseInt(shortcut.name.trim());
+        } catch (Throwable ignored) {}
+        return -1;
+    }
+
     private String getWineStartCommand() {
+        if (steamLitePlan != null) {
+            return "winhandler.exe /dir \"" + steamLitePlan.steamExeDirWin + "\" \""
+                    + steamLitePlan.steamExeName + "\" \"" + steamLitePlan.specArgWin + "\"";
+        }
         // Initialize overrideEnvVars if not already done
         EnvVars envVars = getOverrideEnvVars();
 
