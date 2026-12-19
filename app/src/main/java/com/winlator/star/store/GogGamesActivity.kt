@@ -953,7 +953,7 @@ private fun GogGamesScreen(
                 }
             } else if (!scrollVisible && !isSyncing) {
                 Text(
-                    text = "Your GOG library is empty",
+                    text = "Your GOG library is empty".cn(),
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
