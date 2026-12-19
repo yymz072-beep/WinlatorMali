@@ -154,6 +154,11 @@ public abstract class TarCompressorUtils {
         }
     }
 
+    /** Store port: public stream entry (the caller wraps the stream for progress). */
+    public static boolean extract(Type type, InputStream source, File destination) {
+        return extract(type, source, destination, null);
+    }
+
     private static boolean extract(Type type, InputStream source, File destination, OnExtractFileListener onExtractFileListener) {
         if (source == null) return false;
         try (InputStream inStream = getCompressorInputStream(type, source);
