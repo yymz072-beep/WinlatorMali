@@ -1272,7 +1272,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
                                 false, -1, row.installDir, false);
                         if (plan != null) {
                             steamLitePlan = plan;
-                            envVars.putAll(plan.env);
+                            for (java.util.Map.Entry<String, String> e : plan.env.entrySet())
+                                envVars.put(e.getKey(), e.getValue());
                             android.util.Log.i("BH_STEAMLITE", "plan armed for appId=" + slAppId);
                         }
                     }
