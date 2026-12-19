@@ -797,7 +797,7 @@ private fun AmazonGamesScreen(
             ) { Text("\u2190", color = MaterialTheme.colorScheme.onPrimary, fontSize = 16.sp) }
 
             Text(
-                text = "Amazon Games",
+                text = "Amazon Games".cn(),
                 fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
