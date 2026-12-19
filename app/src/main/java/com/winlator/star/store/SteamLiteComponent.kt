@@ -224,6 +224,40 @@ object SteamLiteComponent {
      * install dir on a worker thread. Progress + result are posted to the main
      * thread. Mirrors [GoldbergComponent.downloadAsync] for the SteamLite tool.
      */
+
+    /**
+     * Store port: install the package that ships inside the APK (assets/steamlite.tzst) — no
+     * download needed, no UI entry. Same staging/swap + marker checks as downloadBlocking.
+     */
+    @JvmStatic
+    fun installFromBundledAsset(context: Context, progress: (Float) -> Unit): Pair<Boolean, String> {
+        val appContext = context.applicationContext
+        val dest = installDir(appContext)
+        if (isInstalled(appContext)) return true to "SteamLite installed."
+        return try {
+            progress(0.1f)
+            val staging = File(dest.parentFile, dest.name + ".new")
+            if (staging.exists()) staging.deleteRecursively()
+            staging.mkdirs()
+            val ok = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, appContext, "steamlite.tzst", staging)
+            progress(0.9f)
+            if (!ok || !File(staging, MARKER_REL).exists()) {
+                staging.deleteRecursively()
+                return false to "bundled SteamLite package invalid"
+            }
+            if (dest.exists()) dest.deleteRecursively()
+            if (!staging.renameTo(dest)) {
+                staging.deleteRecursively()
+                return false to "couldn't move SteamLite into place"
+            }
+            progress(1f)
+            true to "SteamLite installed from bundle."
+        } catch (t: Throwable) {
+            Log.w(TAG, "bundled steamlite install failed", t)
+            false to "bundled SteamLite install failed: ${t.message}"
+        }
+    }
+
     fun downloadAsync(context: Context, progress: ProgressCallback, done: DoneCallback) {
         val appContext = context.applicationContext
         val main = Handler(Looper.getMainLooper())
