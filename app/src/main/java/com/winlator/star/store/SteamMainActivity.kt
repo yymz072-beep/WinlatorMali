@@ -1,5 +1,7 @@
 package com.winlator.star.store
 
+import com.winlator.star.cn
+
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -41,11 +43,24 @@ class SteamMainActivity : ComponentActivity() {
             WinlatorTheme { SteamMainContent() }
         }
 
+        // Store port: the SteamLite package ships inside the APK — install it silently in the
+        // background (no UI entry); the Valve client lib is fetched from Valve's CDN when missing.
+        Thread({
+            try {
+                if (!SteamLiteComponent.isInstalled(this)) SteamLiteComponent.installFromBundledAsset(this) {}
+            } catch (_: Throwable) {}
+            try {
+                if (!SteamHostComponent.isInstalled(this)) SteamHostComponent.downloadAsync(this, SteamHostComponent.ProgressCallback {}, SteamHostComponent.DoneCallback { _, _ -> })
+            } catch (_: Throwable) {}
+        }, "steamlite-bundle-install").start()
+
         if (needsNotificationPermission()) {
             requestPermissions(
                 arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                 REQ_NOTIFICATIONS,
             )
+        } else {
+            proceed()
         }
     }
 
@@ -55,7 +70,7 @@ class SteamMainActivity : ComponentActivity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        // No-op: the chooser stays visible; the user picks where to go.
+        proceed()
     }
 
     private fun needsNotificationPermission(): Boolean {
@@ -77,31 +92,12 @@ class SteamMainActivity : ComponentActivity() {
 
 @Composable
 private fun SteamMainContent() {
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.Center,
     ) {
-        Text("Steam", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(24.dp))
-        Button(
-            onClick = {
-                SteamForegroundService.start(ctx)
-                ctx.startActivity(
-                    Intent(ctx, if (SteamPrefs.isLoggedIn) SteamGamesActivity::class.java else SteamLoginActivity::class.java)
-                )
-                (ctx as? android.app.Activity)?.finish()
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("Steam 商店 / 游戏库") }
-        Spacer(Modifier.height(12.dp))
-        Button(
-            onClick = { ctx.startActivity(Intent(ctx, SteamLiteActivity::class.java)) },
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("SteamLite 组件（真客户端 / 掉卡 / 在线）") }
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
     }
 }
