@@ -1,5 +1,7 @@
 package com.winlator.star.ui.overlays
 
+import com.winlator.star.cn
+
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
@@ -251,7 +253,7 @@ private fun PillBody(pill: AchievementPill) {
 
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "ACHIEVEMENT UNLOCKED",
+                    text = "ACHIEVEMENT UNLOCKED".cn(),
                     color = Gold,
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
