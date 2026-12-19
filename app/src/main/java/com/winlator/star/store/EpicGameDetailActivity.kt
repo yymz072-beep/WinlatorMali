@@ -786,7 +786,7 @@ private fun EpicGameDetailScreen(
         StoreActionRow {
             if (launchBtnVisible) {
                 StoreActionButton(
-                    text = "Launch",
+                    text = "Launch".cn(),
                     onClick = onLaunchClick,
                     modifier = Modifier.weight(1f),
                 )
@@ -801,14 +801,14 @@ private fun EpicGameDetailScreen(
             }
             if (setExeBtnVisible) {
                 StoreActionButton(
-                    text = "Set .exe…",
+                    text = "Set .exe…".cn(),
                     onClick = onSetExeClick,
                     modifier = Modifier.weight(1f),
                 )
             }
             if (uninstallBtnVisible) {
                 StoreActionButton(
-                    text = "Uninstall",
+                    text = "Uninstall".cn(),
                     onClick = onUninstallClick,
                     modifier = Modifier.weight(1f),
                     destructive = true,
@@ -817,7 +817,7 @@ private fun EpicGameDetailScreen(
         }
 
         // Updates
-        StoreSection(title = "Updates") {
+        StoreSection(title = "Updates".cn()) {
             val installed = prefs.getString("epic_exe_$appName", null) != null
             if (!installed) {
                 StoreStatusText("Install the game first to check for updates.".cn())
@@ -832,14 +832,14 @@ private fun EpicGameDetailScreen(
                 Spacer(Modifier.height(8.dp))
                 if (updateBtnVisible) {
                     StoreActionButton(
-                        text = "Update Now",
+                        text = "Update Now".cn(),
                         onClick = onUpdateClick,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(8.dp))
                 }
                 StoreActionButton(
-                    text = "Check for Updates",
+                    text = "Check for Updates".cn(),
                     onClick = onCheckUpdates,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = checkUpdatesEnabled,
@@ -848,7 +848,7 @@ private fun EpicGameDetailScreen(
         }
 
         // DLC
-        StoreSection(title = "DLC") {
+        StoreSection(title = "DLC".cn()) {
             if (dlcJson.isNullOrEmpty() || dlcJson == "[]") {
                 StoreStatusText("No DLCs in your library for this game".cn())
             } else {
@@ -889,7 +889,7 @@ private fun EpicGameDetailScreen(
                                 )
                                 if (dlcInstalled) {
                                     Text(
-                                        text = "✓ Installed",
+                                        text = "✓ Installed".cn(),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = INSTALLED_GREEN,
                                         fontWeight = FontWeight.Bold,
@@ -911,7 +911,7 @@ private fun EpicGameDetailScreen(
         }
 
         // Cloud Saves
-        StoreSection(title = "Cloud Saves") {
+        StoreSection(title = "Cloud Saves".cn()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth(),
@@ -932,14 +932,14 @@ private fun EpicGameDetailScreen(
             }
             Spacer(Modifier.height(8.dp))
             StoreActionButton(
-                text = "Upload Saves",
+                text = "Upload Saves".cn(),
                 onClick = onCloudUpload,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = cloudButtonsEnabled,
             )
             Spacer(Modifier.height(8.dp))
             StoreActionButton(
-                text = "Download Saves",
+                text = "Download Saves".cn(),
                 onClick = onCloudDownload,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = cloudButtonsEnabled,
