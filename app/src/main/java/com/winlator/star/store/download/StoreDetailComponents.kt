@@ -1,5 +1,7 @@
 package com.winlator.star.store.download
 
+import com.winlator.star.cn
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,7 +78,7 @@ fun StoreDetailHeader(
         IconButton(onClick = onBack) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = "Back".cn(),
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }
