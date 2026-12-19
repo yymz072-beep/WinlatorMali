@@ -807,7 +807,7 @@ private fun GogGameDetailScreen(
         StoreActionRow {
             if (launchVisible) {
                 StoreActionButton(
-                    text = "Launch",
+                    text = "Launch".cn(),
                     onClick = onLaunch,
                     modifier = Modifier.weight(1f),
                 )
@@ -822,14 +822,14 @@ private fun GogGameDetailScreen(
             }
             if (setExeVisible) {
                 StoreActionButton(
-                    text = "Set .exe…",
+                    text = "Set .exe…".cn(),
                     onClick = onSetExe,
                     modifier = Modifier.weight(1f),
                 )
             }
             if (uninstallVisible) {
                 StoreActionButton(
-                    text = "Uninstall",
+                    text = "Uninstall".cn(),
                     onClick = onUninstall,
                     modifier = Modifier.weight(1f),
                     destructive = true,
@@ -837,7 +837,7 @@ private fun GogGameDetailScreen(
             }
             if (copyVisible) {
                 StoreActionButton(
-                    text = "Copy to Downloads",
+                    text = "Copy to Downloads".cn(),
                     onClick = onCopy,
                     modifier = Modifier.weight(1f),
                 )
@@ -845,7 +845,7 @@ private fun GogGameDetailScreen(
         }
 
         // Updates
-        StoreSection(title = "Updates") {
+        StoreSection(title = "Updates".cn()) {
             GogUpdatesContent(
                 installed = updatesInstalled,
                 updateStatusText = updateStatusText,
@@ -857,12 +857,12 @@ private fun GogGameDetailScreen(
         }
 
         // DLC
-        StoreSection(title = "DLC") {
+        StoreSection(title = "DLC".cn()) {
             GogDlcContent(dlcJson = dlcJson)
         }
 
         // Cloud Saves
-        StoreSection(title = "Cloud Saves") {
+        StoreSection(title = "Cloud Saves".cn()) {
             GogCloudSavesContent(
                 saveDirText = cloudSaveDirText,
                 saveDirColor = cloudSaveDirColor,
@@ -900,14 +900,14 @@ private fun GogUpdatesContent(
     Spacer(Modifier.height(8.dp))
     if (updateBtnVisible) {
         StoreActionButton(
-            text = "Update Now",
+            text = "Update Now".cn(),
             onClick = onUpdateNow,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
     }
     StoreActionButton(
-        text = "Check for Updates",
+        text = "Check for Updates".cn(),
         onClick = onCheckUpdate,
         modifier = Modifier.fillMaxWidth(),
         enabled = checkUpdateEnabled,
@@ -932,7 +932,7 @@ private fun GogDlcContent(dlcJson: String?) {
         fontWeight = FontWeight.Bold,
     )
     Text(
-        text = "DLC content is included in gen2 game installs.",
+        text = "DLC content is included in gen2 game installs.".cn(),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 3.dp, bottom = 6.dp),
@@ -954,7 +954,7 @@ private fun GogDlcContent(dlcJson: String?) {
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = "Owned",
+                text = "Owned".cn(),
                 style = MaterialTheme.typography.labelSmall,
                 color = INSTALLED_GREEN,
                 fontWeight = FontWeight.Bold,
@@ -998,14 +998,14 @@ private fun GogCloudSavesContent(
     }
     Spacer(Modifier.height(8.dp))
     StoreActionButton(
-        text = "Upload Saves",
+        text = "Upload Saves".cn(),
         onClick = onUpload,
         modifier = Modifier.fillMaxWidth(),
         enabled = btnsEnabled,
     )
     Spacer(Modifier.height(8.dp))
     StoreActionButton(
-        text = "Download Saves",
+        text = "Download Saves".cn(),
         onClick = onDownload,
         modifier = Modifier.fillMaxWidth(),
         enabled = btnsEnabled,
