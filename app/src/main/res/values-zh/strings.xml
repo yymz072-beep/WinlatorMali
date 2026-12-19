@@ -13,4 +13,6 @@
     <string name="adrenotools_gpu_drivers">Adreno GPU 驱动</string>
     <string name="settings">设置</string>
     <string name="about">关于</string>
+    <string name="no_items_to_display">暂无内容</string>
+    <string name="installing_system_files">正在安装系统文件…</string>
 </resources>
