@@ -367,12 +367,12 @@ private fun SteamGamesScreen(
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = "Back".cn(),
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
             Text(
-                text = "Steam Library",
+                text = "Steam Library".cn(),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(start = 4.dp),
@@ -399,7 +399,7 @@ private fun SteamGamesScreen(
             IconButton(onClick = onRefresh) {
                 Icon(
                     imageVector = Icons.Filled.Refresh,
-                    contentDescription = "Refresh",
+                    contentDescription = "Refresh".cn(),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -410,7 +410,7 @@ private fun SteamGamesScreen(
             }) {
                 Icon(
                     imageVector = Icons.Filled.CloudSync,
-                    contentDescription = "Save Manager",
+                    contentDescription = "Save Manager".cn(),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -418,7 +418,7 @@ private fun SteamGamesScreen(
             IconButton(onClick = onLogout) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Logout,
-                    contentDescription = "Sign out",
+                    contentDescription = "Sign out".cn(),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
