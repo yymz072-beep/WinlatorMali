@@ -355,7 +355,23 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                                 addResult = AddShortcutResult(req.gameName, success, message)
                                 // The game now has a launch container — re-resolve so the Cloud Saves
                                 // section flips out of the "set up first" state.
-                                if (success) game?.let { resolveCloudContainer(it) }
+                                if (success) {
+                                    game?.let { resolveCloudContainer(it) }
+                                    // Bannerlator parity: launching from the Steam page starts the game
+                                    // straight away instead of only dropping a shortcut on the desktop.
+                                    try {
+                                        val safeName = req.gameName.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { "game" }
+                                        val shortcutFile = File(container.desktopDir, "$safeName.desktop")
+                                        val launch = Intent(this@SteamGameDetailActivity, com.winlator.cmod.XServerDisplayActivity::class.java)
+                                            .setAction(Intent.ACTION_VIEW)
+                                            .putExtra("container_id", container.id)
+                                            .putExtra("shortcut_path", shortcutFile.absolutePath)
+                                            .putExtra("shortcut_name", safeName)
+                                        startActivity(launch)
+                                    } catch (t: Throwable) {
+                                        android.util.Log.w("BH_STEAM", "direct launch failed", t)
+                                    }
+                                }
                             }
                         },
                     )
