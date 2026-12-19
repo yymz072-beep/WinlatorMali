@@ -1121,7 +1121,7 @@ private fun SteamGameDetailScreen(
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = "Back".cn(),
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
@@ -1361,12 +1361,12 @@ private fun SteamGameDetailScreen(
                     .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
             ) {
                 Text(
-                    text = "DLC to download",
+                    text = "DLC to download".cn(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Unchecked DLC won't download with the game.",
+                    text = "Unchecked DLC won't download with the game.".cn(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
@@ -1441,7 +1441,7 @@ private fun GoldbergSection(
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Lets games that require Steam start without it. " +
+            text = "Lets games that require Steam start without it. ".cn() +
                 "Won't fix online-only games that can't reach their own servers.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1483,7 +1483,7 @@ private fun GoldbergSection(
 
         Spacer(Modifier.height(2.dp))
         Text(
-            text = "Regular works for most games; try Experimental, then " +
+            text = "Regular works for most games; try Experimental, then ".cn() +
                 "Cold Client Loader if a game still won't start.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1522,7 +1522,7 @@ private fun GoldbergSection(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Applying…",
+                    text = "Applying…".cn(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1570,7 +1570,7 @@ private fun CloudSavesSection(
             .padding(16.dp),
     ) {
         Text(
-            text = "Steam Cloud Saves",
+            text = "Steam Cloud Saves".cn(),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -1584,7 +1584,7 @@ private fun CloudSavesSection(
         // Always-visible third-party disclaimer note.
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "⚠️ Third-party cloud sync — use at your own risk.",
+            text = "⚠️ Third-party cloud sync — use at your own risk.".cn(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
         )
@@ -1601,7 +1601,7 @@ private fun CloudSavesSection(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Checking this game's container…",
+                        text = "Checking this game's container…".cn(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1648,7 +1648,7 @@ private fun CloudSavesSection(
                 ) { Text("⬇ Sync from Cloud".cn(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Bring your Steam Cloud saves down and into this game.",
+                    text = "Bring your Steam Cloud saves down and into this game.".cn(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1662,7 +1662,7 @@ private fun CloudSavesSection(
                 ) { Text("⬆ Sync to Cloud".cn(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Send this game's current saves up to Steam Cloud.",
+                    text = "Send this game's current saves up to Steam Cloud.".cn(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1694,7 +1694,7 @@ private fun CloudSavesSection(
                     // Cloud row — Download (Cloud → Library) / Upload (Library → Cloud, additive).
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Cloud",
+                        text = "Cloud".cn(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1838,7 +1838,7 @@ private fun CloudConfirmDialog(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Third-party cloud sync — use at your own risk.",
+                    text = "Third-party cloud sync — use at your own risk.".cn(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1930,11 +1930,11 @@ private fun DownloadSpeedPickerDialog(
                     Spacer(Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Log debug session",
+                            text = "Log debug session".cn(),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Text(
-                            text = "Writes a detailed log to help diagnose download problems.",
+                            text = "Writes a detailed log to help diagnose download problems.".cn(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
