@@ -77,13 +77,24 @@ public abstract class ImageFsInstaller {
             // long before extraction finished, which is exactly the "stuck at 100%" screen).
             final long totalAsset = FileUtils.getSize(activity, "imagefs.tzst");
             boolean success;
-            try (java.io.InputStream in = activity.getAssets().open("imagefs.tzst")) {
-                success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, in, rootDir, totalAsset,
-                        (bytesRead, total) -> {
-                            int progress = total > 0 ? (int)((bytesRead * 100L) / total) : 0;
-                            if (progress > 99) progress = 99;
-                            activity.runOnUiThread(() -> dialog.setProgress(progress));
-                        });
+            try (java.io.InputStream rawIn = activity.getAssets().open("imagefs.tzst");
+                 java.io.FilterInputStream in = new java.io.FilterInputStream(rawIn) {
+                     private long seen = 0;
+                     private void bump(long n) {
+                         seen += n;
+                         int progress = totalAsset > 0 ? (int) ((seen * 100L) / totalAsset) : 0;
+                         if (progress > 99) progress = 99;
+                         final int fp = progress;
+                         activity.runOnUiThread(() -> dialog.setProgress(fp));
+                     }
+                     @Override public int read() throws java.io.IOException {
+                         int b = super.read(); if (b >= 0) bump(1); return b;
+                     }
+                     @Override public int read(byte[] b, int off, int len) throws java.io.IOException {
+                         int n = super.read(b, off, len); if (n > 0) bump(n); return n;
+                     }
+                 }) {
+                success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, in, rootDir);
             } catch (Throwable t) {
                 android.util.Log.e("ImageFsInstaller", "open/extract imagefs.tzst failed", t);
                 success = false;
