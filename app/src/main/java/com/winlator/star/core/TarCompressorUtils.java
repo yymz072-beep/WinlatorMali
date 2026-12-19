@@ -208,6 +208,14 @@ public abstract class TarCompressorUtils {
         }
     }
 
+    /** Store port: asset stream + byte-accurate read progress (0..100 over [total] compressed bytes). */
+    public static boolean extract(Type type, InputStream source, File destination, long total,
+                                  OnReadProgressListener progressListener) {
+        if (source == null) return false;
+        if (progressListener != null && total > 0) source = new CountingInputStream(source, total, progressListener);
+        return extract(type, source, destination, null);
+    }
+
     private static boolean extract(Type type, InputStream source, File destination, OnExtractFileListener onExtractFileListener) {
         if (source == null) return false;
         try (InputStream inStream = getCompressorInputStream(type, source);
