@@ -125,6 +125,13 @@ object SteamPrefs {
         prefs.edit().putBoolean(K_ACHV_SYNCBACK, v).apply()
     }
 
+
+    private const val K_SOCIAL = "social_enabled"
+
+    fun isSocialEnabled(ctx: Context): Boolean {
+        init(ctx)
+        return prefs.getBoolean(K_SOCIAL, false)
+    }
     fun clear() {
         prefs.edit()
             .remove(K_USERNAME)
