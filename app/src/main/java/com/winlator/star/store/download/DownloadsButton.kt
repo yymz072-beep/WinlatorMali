@@ -1,5 +1,7 @@
 package com.winlator.star.store.download
 
+import com.winlator.star.cn
+
 import android.content.Intent
 import com.winlator.star.store.DownloadManagerActivity
 import androidx.compose.material.icons.Icons
@@ -47,7 +49,7 @@ fun DownloadsButton(modifier: Modifier = Modifier) {
         ) {
             Icon(
                 imageVector = Icons.Filled.Download,
-                contentDescription = "Downloads & Library",
+                contentDescription = "Downloads & Library".cn(),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
