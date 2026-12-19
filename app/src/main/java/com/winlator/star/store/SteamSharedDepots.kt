@@ -24,4 +24,8 @@ object SteamSharedDepots {
         ownerSteamId: Long,
         language: String,
     ): List<String> = emptyList()
+
+    /** Store-port shim: nothing is recalled for shared sources, so the manifest CSV passes through. */
+    @JvmStatic
+    fun withInstalled(context: Context?, appId: Int, installDir: String?, csv: String?): String = csv.orEmpty()
 }
