@@ -232,6 +232,9 @@ public final class SteamRepository {
 
     public SteamCloud     getSteamCloud()     { return steamCloud; }
     public SteamUserStats getSteamUserStats() { return steamUserStats; }
+    /** Store-port: product-info (PICS) lookup is not wired here; SteamInputLayout falls back to its default template. */
+    public KeyValue fetchAppKeyValues(int appId, long timeoutMs) { return null; }
+
 
     /**
      * Store-port shim: this build drives Steam through JavaSteam, not the Rust CM
