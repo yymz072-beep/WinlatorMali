@@ -8,7 +8,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -36,8 +46,6 @@ class SteamMainActivity : ComponentActivity() {
                 arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                 REQ_NOTIFICATIONS,
             )
-        } else {
-            proceed()
         }
     }
 
@@ -47,9 +55,7 @@ class SteamMainActivity : ComponentActivity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_NOTIFICATIONS) {
-            proceed()
-        }
+        // No-op: the chooser stays visible; the user picks where to go.
     }
 
     private fun needsNotificationPermission(): Boolean {
@@ -71,12 +77,31 @@ class SteamMainActivity : ComponentActivity() {
 
 @Composable
 private fun SteamMainContent() {
-    Box(
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentAlignment = Alignment.Center,
+            .background(MaterialTheme.colorScheme.background)
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        Text("Steam", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(24.dp))
+        Button(
+            onClick = {
+                SteamForegroundService.start(ctx)
+                ctx.startActivity(
+                    Intent(ctx, if (SteamPrefs.isLoggedIn) SteamGamesActivity::class.java else SteamLoginActivity::class.java)
+                )
+                (ctx as? android.app.Activity)?.finish()
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Steam 商店 / 游戏库") }
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = { ctx.startActivity(Intent(ctx, SteamLiteActivity::class.java)) },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("SteamLite 组件（真客户端 / 掉卡 / 在线）") }
     }
 }
