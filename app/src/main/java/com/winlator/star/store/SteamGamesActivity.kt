@@ -598,17 +598,27 @@ private fun GameListItem(
 // internal (not private): the cross-store Download Manager (store.download package) reuses
 // this exact Steam poster loader for its list cards, so a downloading/installed row looks
 // identical to a Library row. Steam art is resolved from the appId.
+/** Process-wide cover cache: a swiped-away-and-back Library reuses loaded art instead of re-fetching. */
+internal object SteamCoverCache {
+    private val map = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
+    fun get(appId: Int): Bitmap? = map[appId]
+    fun put(appId: Int, b: Bitmap) { map[appId] = b }
+}
+
 @Composable
 internal fun GameCoverArt(appId: Int, modifier: Modifier = Modifier) {
-    var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var loaded by remember { mutableStateOf(false) }
+    var bitmap by remember(appId) { mutableStateOf(SteamCoverCache.get(appId)) }
+    var loaded by remember(appId) { mutableStateOf(bitmap != null) }
 
     LaunchedEffect(appId) {
+        if (bitmap != null) return@LaunchedEffect
         loaded = false
-        bitmap = withContext(Dispatchers.IO) {
+        val b = withContext(Dispatchers.IO) {
             tryBitmap("https://shared.steamstatic.com/store_item_assets/steam/apps/$appId/library_600x900.jpg")
                 ?: tryBitmap("https://shared.steamstatic.com/store_item_assets/steam/apps/$appId/header.jpg")
         }
+        if (b != null) SteamCoverCache.put(appId, b)
+        bitmap = b
         loaded = true
     }
 
