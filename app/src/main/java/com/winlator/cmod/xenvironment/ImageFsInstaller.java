@@ -73,18 +73,21 @@ public abstract class ImageFsInstaller {
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
             clearRootDir(rootDir);
-            final byte compressionRatio = 30;
-            final long contentLength = (long)(FileUtils.getSize(activity, "imagefs.tzst") * (100.0f / compressionRatio));
-            AtomicLong totalSizeRef = new AtomicLong();
-
-            boolean success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, activity, "imagefs.tzst", rootDir, (file, size) -> {
-                if (size > 0) {
-                    long totalSize = totalSizeRef.addAndGet(size);
-                    final int progress = (int)(((float)totalSize / contentLength) * 100);
-                    activity.runOnUiThread(() -> dialog.setProgress(progress));
-                }
-                return file;
-            });
+            // Store port: progress from compressed bytes actually read (the old estimate hit 100%
+            // long before extraction finished, which is exactly the "stuck at 100%" screen).
+            final long totalAsset = FileUtils.getSize(activity, "imagefs.tzst");
+            boolean success;
+            try (java.io.InputStream in = activity.getAssets().open("imagefs.tzst")) {
+                success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, in, rootDir, totalAsset,
+                        (bytesRead, total) -> {
+                            int progress = total > 0 ? (int)((bytesRead * 100L) / total) : 0;
+                            if (progress > 99) progress = 99;
+                            activity.runOnUiThread(() -> dialog.setProgress(progress));
+                        });
+            } catch (Throwable t) {
+                android.util.Log.e("ImageFsInstaller", "open/extract imagefs.tzst failed", t);
+                success = false;
+            }
 
             if (success) {
                 // Store port: every post-extract step is independent — a missing asset (drivers,
@@ -106,6 +109,7 @@ public abstract class ImageFsInstaller {
             } catch (Throwable t) {
                 android.util.Log.e("ImageFsInstaller", "system files install failed", t);
             } finally {
+                try { activity.runOnUiThread(() -> dialog.setProgress(100)); } catch (Throwable ignored) {}
                 try { dialog.closeOnUiThread(); } catch (Throwable ignored) {}
             }
         });
