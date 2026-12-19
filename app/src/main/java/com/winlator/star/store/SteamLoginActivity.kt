@@ -64,10 +64,10 @@ class SteamLoginActivity : ComponentActivity(), SteamAuthManager.AuthListener {
         connectWaitListener = null
         pendingUsername = null; pendingPassword = null
         val msg = when (reachState) {
-            1    -> "Steam CM connection timed out. Port 27017 may be blocked — try a VPN or mobile data."
-            2    -> "Steam is blocked on your network. A VPN is required."
-            3    -> "No internet connection detected."
-            else -> "Could not reach Steam servers. Check your network."
+            1    -> "Steam CM 连接超时（27017 端口可能被挡）—— 正在改走 443 WebSocket 或试试 VPN / 移动数据。"
+            2    -> "当前网络屏蔽了 Steam，需要 VPN。"
+            3    -> "检测不到网络连接。"
+            else -> "连不上 Steam 服务器：TCP 27017 不通，已启用 443 WebSocket 通道，请重试登录。"
         }
         onFailure(msg)
     }
