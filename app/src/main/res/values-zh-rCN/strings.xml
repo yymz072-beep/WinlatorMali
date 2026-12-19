@@ -161,7 +161,6 @@
     <string name="width">宽度</string>
     <string name="height">高度</string>
     <string name="old">旧</string>
-    <string name="new">新</string>
     <string name="task_manager">任务管理器</string>
     <string name="process_name">进程名</string>
     <string name="memory">内存</string>
