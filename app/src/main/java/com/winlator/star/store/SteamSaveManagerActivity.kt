@@ -296,13 +296,13 @@ internal fun SaveManagerScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = "Back".cn(),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                 }
             }
             Text(
-                text = "Save Manager",
+                text = "Save Manager".cn(),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier
@@ -337,7 +337,7 @@ internal fun SaveManagerScreen(
         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
             CollapsibleRail(
                 state = railState,
-                title = "Save Manager",
+                title = "Save Manager".cn(),
                 sections = listOf(
                     RailSection(
                         header = null,
@@ -470,7 +470,7 @@ private fun SaveManagerSettingsSection(modifier: Modifier = Modifier) {
 
     Column(modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
         SettingsToggleRow(
-            title = "Steam games: auto-collect on exit",
+            title = "Steam games: auto-collect on exit".cn(),
             subtitle = "Snapshot Steam-library saves to your local Library when a game exits.",
             checked = steamOn,
             // Don't flip/write here — route through the confirm (OFF) / info (ON) prompt.
@@ -478,7 +478,7 @@ private fun SaveManagerSettingsSection(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(16.dp))
         SettingsToggleRow(
-            title = "Custom games: auto-back up on exit",
+            title = "Custom games: auto-back up on exit".cn(),
             subtitle = "Snapshot custom-import saves to the local vault when a game exits.",
             checked = customOn,
             onCheckedChange = { pendingToggle = TogglePrompt(ToggleKind.CUSTOM, it) },
@@ -983,7 +983,7 @@ private fun SaveStatusRow(
                 // Can't sync without a container — tell the user how to enable it (tap-through opens
                 // the detail page where they can set it up).
                 Text(
-                    text = "Add this game to a container first to sync.",
+                    text = "Add this game to a container first to sync.".cn(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -1013,14 +1013,14 @@ private fun SaveStatusRow(
             IconButton(onClick = onSyncFrom, enabled = syncFromEnabled) {
                 Icon(
                     imageVector = Icons.Filled.CloudDownload,
-                    contentDescription = "Sync from Cloud",
+                    contentDescription = "Sync from Cloud".cn(),
                     tint = if (syncFromEnabled) MaterialTheme.colorScheme.primary else disabledTint,
                 )
             }
             IconButton(onClick = onSyncTo, enabled = actionsEnabled) {
                 Icon(
                     imageVector = Icons.Filled.CloudUpload,
-                    contentDescription = "Sync to Cloud",
+                    contentDescription = "Sync to Cloud".cn(),
                     tint = if (actionsEnabled) MaterialTheme.colorScheme.primary else disabledTint,
                 )
             }
