@@ -225,7 +225,7 @@ private fun QrLoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "Sign in via QR Code",
+            text = "Sign in via QR Code".cn(),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -248,7 +248,7 @@ private fun QrLoginScreen(
             if (qrBitmap != null) {
                 Image(
                     bitmap = qrBitmap!!.asImageBitmap(),
-                    contentDescription = "QR Code",
+                    contentDescription = "QR Code".cn(),
                     modifier = Modifier.size(260.dp),
                 )
             } else {
