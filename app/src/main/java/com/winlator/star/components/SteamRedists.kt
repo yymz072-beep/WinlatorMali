@@ -6,5 +6,5 @@ package com.winlator.star.components
  * (Steamworks Common Redistributables), so that constant is all this provides.
  */
 object SteamRedists {
-    const val SHARED_APP = 228980
+    const val SHARED_APP: String = "228980"
 }
