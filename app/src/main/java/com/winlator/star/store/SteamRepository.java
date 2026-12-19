@@ -337,7 +337,7 @@ public final class SteamRepository {
         SteamConfiguration config = SteamConfiguration.create(b -> {
             // TCP-only: Ktor CIO engine (required for WebSocket) is not bundled in the APK
             // and causes a hard crash at runtime. TCP on port 27017 works reliably.
-            b.withProtocolTypes(EnumSet.of(ProtocolTypes.TCP));
+            b.withProtocolTypes(EnumSet.of(ProtocolTypes.TCP, ProtocolTypes.WEB_SOCKET));
             b.withConnectionTimeout(30_000L);
             // REQUIRED: allow JavaSteam to fetch the CM server list from Steam's directory API.
             // Without this, if no server list is cached, getNextServerCandidate() returns null
