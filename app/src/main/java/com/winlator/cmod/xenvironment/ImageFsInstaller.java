@@ -71,6 +71,7 @@ public abstract class ImageFsInstaller {
         final DownloadProgressDialog dialog = new DownloadProgressDialog(activity);
         dialog.show(R.string.installing_system_files);
         Executors.newSingleThreadExecutor().execute(() -> {
+            try {
             clearRootDir(rootDir);
             final byte compressionRatio = 30;
             final long contentLength = (long)(FileUtils.getSize(activity, "imagefs.tzst") * (100.0f / compressionRatio));
@@ -86,15 +87,27 @@ public abstract class ImageFsInstaller {
             });
 
             if (success) {
-                installWineFromAssets(activity);
-                installDriversFromAssets(activity);
-                imageFs.createImgVersionFile(LATEST_VERSION);
-                FileUtils.symlink("libSDL2-2.0.so", new File(imageFs.getLibDir(), "libSDL2-2.0.so.0").getAbsolutePath());
-                resetContainerImgVersions(activity);
+                // Store port: every post-extract step is independent — a missing asset (drivers,
+                // a Wine build, SDL symlink) must never leave the progress dialog stuck at 100% or
+                // skip the version file, which is what made the container page unusable.
+                try { installWineFromAssets(activity); }
+                catch (Throwable t) { android.util.Log.w("ImageFsInstaller", "wine from assets failed", t); }
+                try { installDriversFromAssets(activity); }
+                catch (Throwable t) { android.util.Log.w("ImageFsInstaller", "drivers from assets failed", t); }
+                try { imageFs.createImgVersionFile(LATEST_VERSION); }
+                catch (Throwable t) { android.util.Log.w("ImageFsInstaller", "version file failed", t); }
+                try { FileUtils.symlink("libSDL2-2.0.so", new File(imageFs.getLibDir(), "libSDL2-2.0.so.0").getAbsolutePath()); }
+                catch (Throwable t) { android.util.Log.w("ImageFsInstaller", "SDL symlink failed", t); }
+                try { resetContainerImgVersions(activity); }
+                catch (Throwable t) { android.util.Log.w("ImageFsInstaller", "reset container versions failed", t); }
             }
             else AppUtils.showToast(activity, R.string.unable_to_install_system_files);
 
-            dialog.closeOnUiThread();
+            } catch (Throwable t) {
+                android.util.Log.e("ImageFsInstaller", "system files install failed", t);
+            } finally {
+                try { dialog.closeOnUiThread(); } catch (Throwable ignored) {}
+            }
         });
     }
 
