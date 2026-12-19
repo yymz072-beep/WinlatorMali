@@ -143,8 +143,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     private void showAllFilesAccessDialog() {
         new AlertDialog.Builder(this)
-                .setTitle("All Files Access Required")
-                .setMessage("In order to grant access to additional storage devices such as USB storage device, the All Files Access permission must be granted. Press Okay to grant All Files Access in your Android Settings.")
+                .setTitle("需要“所有文件访问”权限")
+                .setMessage("为了访问 USB 存储等额外存储设备，需要授予“所有文件访问”权限。点“确定”后到 Android 设置里打开本应用的“所有文件访问”。")
                 .setPositiveButton("Okay", (dialog, which) -> {
                     Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
                     intent.setData(Uri.parse("package:" + getPackageName()));
@@ -249,9 +249,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             case R.id.main_menu_steam:
                 // Store port: the Steam store/login/library lives in the star package.
                 startActivity(new android.content.Intent(this, com.winlator.star.store.SteamMainActivity.class));
-                break;
-            case R.id.main_menu_steamlite:
-                startActivity(new android.content.Intent(this, com.winlator.star.store.SteamLiteActivity.class));
                 break;
             case R.id.main_menu_stores:
                 startActivity(new android.content.Intent(this, com.winlator.star.store.GogMainActivity.class));
