@@ -250,6 +250,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 // Store port: the Steam store/login/library lives in the star package.
                 startActivity(new android.content.Intent(this, com.winlator.star.store.SteamMainActivity.class));
                 break;
+            case R.id.main_menu_steamlite:
+                startActivity(new android.content.Intent(this, com.winlator.star.store.SteamLiteActivity.class));
+                break;
             case R.id.main_menu_stores:
                 startActivity(new android.content.Intent(this, com.winlator.star.store.GogMainActivity.class));
                 break;
