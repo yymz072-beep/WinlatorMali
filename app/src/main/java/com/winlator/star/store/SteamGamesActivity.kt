@@ -269,15 +269,19 @@ class SteamGamesActivity : ComponentActivity(), SteamRepository.SteamEventListen
             finish()
             return
         }
-        val rows = repo.getCachedGameRows()
-        games = rows
-            .filter { it.type == "game" }
-            .map { SteamGame.fromGameRow(it) }
-            .sortedBy { it.name.lowercase() }
-        isLoading = false
-        if (games.isNotEmpty()) {
-            statusText = "${games.size} games in library"
-        }
+        // Query + map off the main thread — with 100+ rows this was the jank on every return.
+        Thread {
+            val rows = repo.getCachedGameRows()
+            val list = rows
+                .filter { it.type == "game" }
+                .map { SteamGame.fromGameRow(it) }
+                .sortedBy { it.name.lowercase() }
+            runOnUiThread {
+                games = list
+                isLoading = false
+                if (games.isNotEmpty()) statusText = "${games.size} 个游戏"
+            }
+        }, "steam-games-load").start()
     }
 
     private fun maybeAutoSync() {
@@ -600,10 +604,17 @@ private fun GameListItem(
 // identical to a Library row. Steam art is resolved from the appId.
 /** Cover cache: memory → disk (cacheDir/steam_covers) → network; failures cool down 10 min. */
 internal object SteamCoverCache {
-    private val map = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
+    // Bounded by bitmap bytes so 100+ covers can't OOM the game activity (white screen on return).
+    private val lru = object : android.util.LruCache<Int, Bitmap>(12 * 1024) {  // 12 MB
+        override fun sizeOf(key: Int, value: Bitmap): Int = value.byteCount / 1024
+    }
+    private val map = object : java.util.AbstractMap<Int, Bitmap>() {
+        override fun get(key: Int): Bitmap? = lru.get(key)
+        override val entries: MutableSet<MutableMap.MutableEntry<Int, Bitmap>> get() = mutableSetOf()
+    }
     private val failedAt = java.util.concurrent.ConcurrentHashMap<Int, Long>()
-    fun get(appId: Int): Bitmap? = map[appId]
-    fun put(appId: Int, b: Bitmap) { map[appId] = b; failedAt.remove(appId) }
+    fun get(appId: Int): Bitmap? = lru.get(appId)
+    fun put(appId: Int, b: Bitmap) { lru.put(appId, b); failedAt.remove(appId) }
     fun markFailed(appId: Int) { failedAt[appId] = System.currentTimeMillis() }
     fun recentlyFailed(appId: Int): Boolean {
         val t = failedAt[appId] ?: return false
