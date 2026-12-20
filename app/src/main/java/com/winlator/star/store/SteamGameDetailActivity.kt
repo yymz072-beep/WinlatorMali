@@ -264,9 +264,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                     onInstallClick = { onInstallClicked() },
                     onPauseResumeClick = { onPauseResumeClicked() },
                     onLaunchClick = { onLaunchClicked() },
-                    onImportClick = {
-                        importFolderLauncher.launch(Intent(this@SteamGameDetailActivity, FolderPickerActivity::class.java))
-                    },
+                    onImportClick = { showImportDialog() },
                 )
 
                 // One-time third-party disclaimer — gates the FIRST cloud action (any game). On accept
@@ -755,6 +753,31 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
             val selected = result.data!!.getStringExtra("path")
             if (!selected.isNullOrEmpty()) importLocalFolder(selected)
         }
+    }
+
+    /** 导入弹窗：粘贴 MT 管理器复制的路径，或走内置文件选择器。 */
+    private fun showImportDialog() {
+        val edit = android.widget.EditText(this).apply {
+            hint = "/storage/emulated/0/…"
+            setText("/storage/emulated/0/")
+        }
+        try {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            val clip = cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()
+            if (!clip.isNullOrBlank() && clip.startsWith("/")) edit.setText(clip)
+        } catch (_: Throwable) {}
+        android.app.AlertDialog.Builder(this)
+            .setTitle("导入本地游戏（粘贴 MT 管理器里复制的路径）")
+            .setView(edit)
+            .setPositiveButton("导入") { _, _ ->
+                val p = edit.text.toString().trim()
+                if (p.isNotEmpty()) importLocalFolder(p)
+            }
+            .setNegativeButton("文件选择器") { _, _ ->
+                importFolderLauncher.launch(Intent(this@SteamGameDetailActivity, FolderPickerActivity::class.java))
+            }
+            .setNeutralButton("取消", null)
+            .show()
     }
 
     /** 导入本地已下载的游戏：在 imagefs/steam_games/<folder> 建软链接指向所选目录，不复制文件。 */
