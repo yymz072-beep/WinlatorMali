@@ -206,8 +206,50 @@ class SteamLoginActivity : ComponentActivity(), SteamAuthManager.AuthListener {
 
     override fun onFailure(reason: String) {
         isLoading = false
-        statusText = "Sign-in failed: $reason"
+        statusText = "登录失败：$reason"
         isStatusError = true
+        writeDiag(reason)
+    }
+
+    /** Writes 下载/steam_diag.txt: status + directory probe + TCP/WS reachability for CM endpoints. */
+    private fun writeDiag(reason: String) {
+        Thread {
+            try {
+                val sb = StringBuilder()
+                sb.appendLine("time=" + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(java.util.Date()))
+                sb.appendLine("reason=" + reason)
+                sb.appendLine("reachState=" + reachState)
+                sb.appendLine("username=" + pendingUsername.orEmpty())
+                try { sb.appendLine("status=" + SteamRepository.getInstance().status) } catch (t: Throwable) { sb.appendLine("status=? " + t) }
+                fun probe(type: String, label: String) {
+                    try {
+                        val u = java.net.URL("https://api.steampowered.com/ISteamDirectory/GetCMListForConnect/v1/?cellid=0&cmtype=" + type + "&maxcount=8&realm=steamglobal")
+                        val c = u.openConnection() as java.net.HttpURLConnection
+                        c.connectTimeout = 8000; c.readTimeout = 8000
+                        val body = c.inputStream.bufferedReader().readText()
+                        sb.appendLine("directory[$label] http=" + c.responseCode + " len=" + body.length)
+                        val eps = Regex("\"endpoint\"\\s*:\\s*\"([^\"]+)\"").findAll(body).map { it.groupValues[1] }.take(4).toList()
+                        sb.appendLine("endpoints[$label]=" + eps)
+                        for (ep in eps) {
+                            val host = ep.substringBefore(":"); val port = ep.substringAfter(":").toIntOrNull() ?: 443
+                            val t0 = System.currentTimeMillis()
+                            try {
+                                java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, port), 4000) }
+                                sb.appendLine("connect $ep OK " + (System.currentTimeMillis() - t0) + "ms")
+                            } catch (e: Throwable) {
+                                sb.appendLine("connect $ep FAIL " + (System.currentTimeMillis() - t0) + "ms " + e)
+                            }
+                        }
+                    } catch (t: Throwable) { sb.appendLine("probe[$label] failed: " + t) }
+                }
+                probe("websockets", "wss443")
+                probe("netfilter", "tcp27017")
+                val dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+                dir.mkdirs()
+                val f = java.io.File(dir, "steam_diag.txt")
+                f.writeText(sb.toString())
+            } catch (_: Throwable) { }
+        }.start()
     }
 
     private fun hideKeyboard() {
