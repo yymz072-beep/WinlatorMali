@@ -778,6 +778,22 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
             .show()
     }
 
+    /**
+     * Symlink-safe delete: a game dir under steam_games may be a symlink to the user's own folder.
+     * Kotlin's deleteRecursively() FOLLOWS directory symlinks and wiped the target's contents
+     * (the 70 GB data loss). Never recurse through a link; only delete real dirs inside steam_games.
+     */
+    private fun deleteGameDirSafely(dirPath: String) {
+        try {
+            val f = File(dirPath)
+            val p = f.toPath()
+            if (java.nio.file.Files.isSymbolicLink(p)) { java.nio.file.Files.deleteIfExists(p); return }
+            val base = File(filesDir, "imagefs/steam_games").canonicalPath + File.separator
+            if (f.canonicalPath.startsWith(base)) f.deleteRecursively()
+            else f.delete() // single file (e.g. .source marker) — never recurse outside
+        } catch (_: Throwable) {}
+    }
+
     /** 真正落盘：在 imagefs/steam_games/<folder> 建软链接指向源目录（不复制），并标记已安装。 */
     private fun doImportLocal(src: File, exe: File, g: SteamGame) {
         Thread {
@@ -788,7 +804,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                 }
                 val dest = File(base, folder)
                 if (dest.exists() || java.nio.file.Files.isSymbolicLink(dest.toPath())) {
-                    if (!dest.deleteRecursively() && dest.exists()) dest.delete()
+                    deleteGameDirSafely(dest.absolutePath)
                 }
                 var realDir = dest.absolutePath
                 try {
@@ -864,7 +880,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                 }
                 val dest = File(base, folder)
                 if (dest.exists() || java.nio.file.Files.isSymbolicLink(dest.toPath())) {
-                    if (!dest.deleteRecursively() && dest.exists()) dest.delete()
+                    deleteGameDirSafely(dest.absolutePath)
                 }
                 try {
                     java.nio.file.Files.createSymbolicLink(dest.toPath(), src.toPath())
@@ -896,7 +912,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
             val dir = db.getDownload(appId)?.installDir ?: ""
             handle.cancel.run()
             downloadHandle = null
-            if (dir.isNotEmpty()) Thread { File(dir).deleteRecursively() }.start()
+            if (dir.isNotEmpty()) Thread { deleteGameDirSafely(dir) }.start()
             progressVisible = false
             progressTextVisible = false
             statusText = "已取消下载"
@@ -913,7 +929,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
         if (dlRow != null && dlRow.status == SteamDatabase.DL_PAUSED) {
             db.deleteDownload(appId)
             val dir = dlRow.installDir
-            if (dir.isNotEmpty()) Thread { File(dir).deleteRecursively() }.start()
+            if (dir.isNotEmpty()) Thread { deleteGameDirSafely(dir) }.start()
             progressVisible = false
             progressTextVisible = false
             statusText = "已取消下载"
