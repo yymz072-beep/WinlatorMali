@@ -36,13 +36,13 @@ fun SteamStatusPill(
 ) {
     val (dot, label, tappable) = when (status) {
         SteamRepository.SteamStatus.ONLINE ->
-            Triple(Color(0xFF3BA55D), "Online", false)
+            Triple(Color(0xFF3BA55D), "在线", false)
         SteamRepository.SteamStatus.CONNECTING ->
-            Triple(Color(0xFFE0A82E), "Connecting…", false)
+            Triple(Color(0xFFE0A82E), "连接中…", false)
         SteamRepository.SteamStatus.SIGNED_IN_ELSEWHERE ->
             Triple(Color(0xFFE07B2E), "Signed in elsewhere", true)
         SteamRepository.SteamStatus.OFFLINE ->
-            Triple(Color(0xFFCB4B4B), "Offline", true)
+            Triple(Color(0xFFCB4B4B), "离线", true)
         SteamRepository.SteamStatus.SIGNED_OUT ->
             Triple(Color(0xFF9AA0A6), "Signed out", true)
     }
