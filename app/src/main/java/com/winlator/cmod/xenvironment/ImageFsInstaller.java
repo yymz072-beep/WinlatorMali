@@ -148,7 +148,10 @@ public abstract class ImageFsInstaller {
                 for (File file : files) {
                     if (file.isDirectory()) {
                         String name = file.getName();
-                        if (name.equals("home")) {
+                        // Store port: NEVER wipe user data on a system-files (re)install —
+                        // containers, downloaded/imported Steam games and their source markers.
+                        if (name.equals("home") || name.equals("containers") || name.equals("steam_games")
+                                || name.equals("steamapps") || name.equals("steamlib") || name.equals("drives")) {
                             continue;
                         }
                     }
