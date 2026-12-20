@@ -275,9 +275,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                         title = { Text("Third-party cloud sync".cn()) },
                         text = {
                             Text(
-                                "Steam Cloud save syncing here is handled by a third-party tool, not " +
-                                    "official Steam. Managing game saves this way can corrupt or lose " +
-                                    "your saves. Use at your own risk."
+                                "这里的 Steam 云存档同步由第三方工具处理，不是官方 Steam。这样管理存档可能损坏或丢失存档，风险自负。"
                             )
                         },
                         confirmButton = {
@@ -690,7 +688,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
     private fun refreshUI() {
         val g = game ?: return
         nameText = g.name.ifEmpty { "应用 ${g.appId}" }
-        typeText = g.type.uppercase()
+        typeText = when (g.type.uppercase()) { "GAME" -> "游戏"; "DEMO" -> "试玩"; "APPLICATION" -> "应用"; else -> g.type.uppercase() }
         // Paint the manifest-TRUE size instantly if it's already resolved (no "~"), otherwise the PICS
         // "~estimate". A background resolve then drops the "~" once the real size lands. cached() is a
         // pure DB read; resolve() is gated off the UI thread + off active downloads inside the resolver.
@@ -703,7 +701,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
         if (g.isInstalled) {
             statusText = "已安装"
             gameStatus = GameStatus.INSTALLED
-            installBtnText = "Uninstall"
+            installBtnText = "卸载"
             installAction = InstallAction.UNINSTALL
             installBtnEnabled = true
             launchBtnEnabled = true
@@ -992,7 +990,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
     private fun onLaunchClicked() {
         val g = game ?: return
         if (!g.isInstalled || g.installDir.isEmpty()) {
-            uninstallResult = "Game not installed"
+            uninstallResult = "游戏未安装"
             return
         }
         val installDir = File(g.installDir)
@@ -1001,7 +999,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
             AmazonLaunchHelper.collectExe(installDir, exeFiles)
             if (exeFiles.isEmpty()) {
                 runOnUiThread {
-                    uninstallResult = "No .exe found in install directory"
+                    uninstallResult = "安装目录里没找到 .exe"
                 }
                 return@Thread
             }
@@ -1586,21 +1584,19 @@ private fun GoldbergSection(
             .padding(16.dp),
     ) {
         Text(
-            text = "Steam Emulator (Goldberg)",
+            text = "Steam 模拟器（Goldberg）",
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Lets games that require Steam start without it. ".cn() +
-                "Won't fix online-only games that can't reach their own servers.",
+            text = "让需要 Steam 的游戏无需启动 Steam 即可运行。解决不了必须连自己服务器的纯在线游戏。",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "Please note: this is not a fix for all Steam games that require a " +
-                "Steam client to run. It is not a guaranteed fix-all — use at your own risk!",
+            text = "请注意：它并不能解决所有需要 Steam 客户端才能运行的游戏，也不是万能的 —— 使用风险自负！",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
         )
@@ -1617,7 +1613,7 @@ private fun GoldbergSection(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Downloading… ${(downloadProgress.coerceIn(0f, 1f) * 100).toInt()}%",
+                    text = "下载中… ${(downloadProgress.coerceIn(0f, 1f) * 100).toInt()}%",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1627,15 +1623,14 @@ private fun GoldbergSection(
                     onClick = onDownloadClick,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
-                ) { Text("Download Steam Emulator$sizeSuffix", maxLines = 1) }
+                ) { Text("下载 Steam 模拟器$sizeSuffix", maxLines = 1) }
             }
             return@Column
         }
 
         Spacer(Modifier.height(2.dp))
         Text(
-            text = "Regular works for most games; try Experimental, then ".cn() +
-                "Cold Client Loader if a game still won't start.",
+            text = "普通模式适用于大多数游戏；起不来再依次试实验模式、Cold Client Loader。",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1727,8 +1722,7 @@ private fun CloudSavesSection(
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Sync this game's saves with your Steam Cloud in one step, either direction. A local " +
-                "Library you own is kept as an internal middle copy along the way.",
+            text = "一键把本游戏存档与 Steam 云存档双向同步；过程中会在本地库保留一份中间副本。",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1763,8 +1757,7 @@ private fun CloudSavesSection(
             !containerReady -> {
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Set this game up in a container first. Its saves follow whichever " +
-                        "container you add it to — then you can sync them with the cloud here.",
+                    text = "请先把游戏添加到容器：它的存档跟着你选的容器走，然后才能在这里和云端同步。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1779,12 +1772,12 @@ private fun CloudSavesSection(
             else -> {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Container: ${containerLabel ?: "—"}",
+                    text = "容器：${containerLabel ?: "—"}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Library: $libraryPath",
+                    text = "本地库：$libraryPath",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1933,44 +1926,34 @@ private fun CloudConfirmDialog(
     val container = confirm.containerLabel
     val (title, body, action) = when (confirm.move) {
         CloudMove.DOWNLOAD -> Triple(
-            "Download from Cloud?",
-            "Download this game's Steam Cloud saves into your local save Library. This replaces the " +
-                "Library's copy of those files with the cloud versions. It doesn't touch the game's " +
-                "container — use Apply afterwards to put them where the game reads them.",
-            "Download",
+            "从云端下载？",
+            "把本游戏的 Steam 云存档下载到本地库（会替换本地库中这些文件的副本）。不会动游戏所在容器 —— 之后用“应用”把它们放到游戏读取的位置。",
+            "下载",
         )
         CloudMove.APPLY -> Triple(
-            "Apply to container?",
-            "Copy the saves from your Library into $container (this game's container). This overwrites " +
-                "that container's copy of those files with your Library copy. Your Library isn't changed.",
-            "Apply",
+            "应用到容器？",
+            "把本地库的存档复制到 $container（本游戏容器），会用本地库副本覆盖该容器里的同名文件。本地库不变。",
+            "应用",
         )
         CloudMove.COLLECT -> Triple(
-            "Collect from container?",
-            "Copy the saves from $container (this game's container) into your Library, capturing any " +
-                "progress you've made. This overwrites the Library's copy of those files. The container " +
-                "isn't changed.",
-            "Collect",
+            "从容器收集？",
+            "把 $container（本游戏容器）里的存档复制到本地库，保留你的进度，会覆盖本地库中这些文件。容器不变。",
+            "收集",
         )
         CloudMove.UPLOAD -> Triple(
-            "Upload to Cloud?",
-            "Upload the saves in your local Library to your Steam Cloud. This only ADDS or REPLACES " +
-                "cloud files — it never deletes anything from the cloud. If the Library is empty, " +
-                "nothing is sent. Make sure your Library has your latest saves (Collect after playing).",
-            "Upload",
+            "上传到云端？",
+            "把本地库的存档上传到 Steam 云存档。只会新增或替换云文件，绝不删除云端内容。本地库为空则不上传。上传前确认本地库是最新的（玩完先“收集”）。",
+            "上传",
         )
         CloudMove.SYNC_FROM -> Triple(
-            "Sync from Cloud?",
-            "Bring your Steam Cloud saves down and into $container (this game's container). This " +
-                "overwrites this container's saves with the cloud copy.",
-            "Sync from Cloud",
+            "从云端同步？",
+            "把 Steam 云存档下载并放进 $container（本游戏容器），会用云端副本覆盖该容器存档。",
+            "从云端同步",
         )
         CloudMove.SYNC_TO -> Triple(
-            "Sync to Cloud?",
-            "Send this game's current saves from $container up to your Steam Cloud. Make sure this is " +
-                "the container with your latest saves — this only ADDS or REPLACES cloud files, it " +
-                "never deletes anything from the cloud.",
-            "Sync to Cloud",
+            "同步到云端？",
+            "把 $container 里本游戏当前存档发送到 Steam 云存档。确认这是存档最新的容器 —— 只会新增或替换云文件，绝不删除云端内容。",
+            "同步到云端",
         )
     }
     OutlinedAlertDialog(
