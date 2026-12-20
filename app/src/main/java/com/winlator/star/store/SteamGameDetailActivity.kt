@@ -758,7 +758,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
     /** 导入弹窗：粘贴 MT 管理器复制的路径，或走内置文件选择器。 */
     private fun showImportDialog() {
         val edit = android.widget.EditText(this).apply {
-            hint = "/storage/emulated/0/…"
+            hint = "/storage/emulated/0/…/game.exe"
             setText("/storage/emulated/0/")
         }
         try {
@@ -767,7 +767,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
             if (!clip.isNullOrBlank() && clip.startsWith("/")) edit.setText(clip)
         } catch (_: Throwable) {}
         android.app.AlertDialog.Builder(this)
-            .setTitle("导入本地游戏（粘贴 MT 管理器里复制的路径）")
+            .setTitle("导入本地游戏（粘贴游戏主程序 .exe 的路径）")
             .setView(edit)
             .setPositiveButton("导入") { _, _ ->
                 val p = edit.text.toString().trim()
@@ -780,13 +780,81 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
             .show()
     }
 
+    /** 真正落盘：在 imagefs/steam_games/<folder> 建软链接指向源目录（不复制），并标记已安装。 */
+    private fun doImportLocal(src: File, exe: File, g: SteamGame) {
+        Thread {
+            try {
+                val base = File(filesDir, "imagefs/steam_games").apply { mkdirs() }
+                val folder = g.installDir.ifEmpty {
+                    g.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { g.appId.toString() }
+                }
+                val dest = File(base, folder)
+                if (dest.exists() || java.nio.file.Files.isSymbolicLink(dest.toPath())) {
+                    if (!dest.deleteRecursively() && dest.exists()) dest.delete()
+                }
+                var realDir = dest.absolutePath
+                try {
+                    java.nio.file.Files.createSymbolicLink(dest.toPath(), src.toPath())
+                } catch (t: Throwable) {
+                    File(base, "$folder.source").writeText(src.absolutePath)
+                    realDir = src.absolutePath
+                }
+                val db = SteamRepository.getInstance().getDatabase()
+                db.markInstalled(g.appId, realDir, 0L)
+                SteamRepository.getInstance().invalidateGameCache()
+                runOnUiThread {
+                    uninstallResult = "已导入本地游戏：${exe.name}（$src）"
+                    refreshUI()
+                }
+            } catch (t: Throwable) {
+                runOnUiThread { uninstallResult = "导入失败：${t.message}" }
+            }
+        }.start()
+    }
+
     /** 导入本地已下载的游戏：在 imagefs/steam_games/<folder> 建软链接指向所选目录，不复制文件。 */
     private fun importLocalFolder(path: String) {
         val g = game ?: return
         Thread {
             try {
-                val src = File(path)
-                if (!src.isDirectory) { runOnUiThread { uninstallResult = "无效目录：$path" }; return@Thread }
+                var target = File(path)
+                var pickedExe: File? = null
+                if (target.isFile && target.name.lowercase().endsWith(".exe")) {
+                    pickedExe = target
+                    target = target.parentFile ?: target
+                }
+                if (target == null || !target.isDirectory) {
+                    runOnUiThread { uninstallResult = "路径无效（需要 .exe 或游戏目录）：$path" }; return@Thread
+                }
+                val src = target
+                // Steam 式校验：在目录里找最像游戏主程序的 exe，和用户选的对比
+                val exes = mutableListOf<File>()
+                AmazonLaunchHelper.collectExe(src, exes)
+                val lower = g.name.lowercase()
+                exes.sortWith { a, b -> AmazonLaunchHelper.scoreExe(b, lower) - AmazonLaunchHelper.scoreExe(a, lower) }
+                val best = exes.firstOrNull()
+                if (pickedExe != null && !pickedExe.isFile) {
+                    runOnUiThread { uninstallResult = "找不到所选 exe：$pickedExe" }; return@Thread
+                }
+                if (exes.isEmpty()) {
+                    runOnUiThread { uninstallResult = "目录里没有找到 .exe：$src" }; return@Thread
+                }
+                if (pickedExe != null && best != null && !best.name.equals(pickedExe.name, ignoreCase = true)) {
+                    // 选的主程序和检测到的不一致 → 让用户确认
+                    val chosen = pickedExe
+                    runOnUiThread {
+                        android.app.AlertDialog.Builder(this)
+                            .setTitle("主程序校验")
+                            .setMessage("你选的是 ${chosen.name}，但按 Steam 规则检测到的主程序更像 ${best.name}。用哪个启动？")
+                            .setPositiveButton("用检测到的 ${best.name}") { _, _ -> doImportLocal(src, best, g) }
+                            .setNegativeButton("仍用我选的 ${chosen.name}") { _, _ -> doImportLocal(src, chosen, g) }
+                            .setNeutralButton("取消", null)
+                            .show()
+                    }
+                    return@Thread
+                }
+                doImportLocal(src, pickedExe ?: best, g)
+                return@Thread
                 val base = File(filesDir, "imagefs/steam_games").apply { mkdirs() }
                 val folder = g.installDir.ifEmpty {
                     g.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { g.appId.toString() }
