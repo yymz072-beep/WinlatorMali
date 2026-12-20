@@ -269,19 +269,17 @@ class SteamGamesActivity : ComponentActivity(), SteamRepository.SteamEventListen
             finish()
             return
         }
-        // Query + map off the main thread — with 100+ rows this was the jank on every return.
         Thread {
             val rows = repo.getCachedGameRows()
-            val list = rows
-                .filter { it.type == "game" }
+            val list = rows.filter { it.type == "game" }
                 .map { SteamGame.fromGameRow(it) }
                 .sortedBy { it.name.lowercase() }
             runOnUiThread {
                 games = list
                 isLoading = false
-                if (games.isNotEmpty()) statusText = "${games.size} 个游戏"
+                if (list.isNotEmpty()) statusText = list.size.toString() + " 个游戏"
             }
-        }, "steam-games-load").start()
+        }.start()
     }
 
     private fun maybeAutoSync() {
