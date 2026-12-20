@@ -598,26 +598,58 @@ private fun GameListItem(
 // internal (not private): the cross-store Download Manager (store.download package) reuses
 // this exact Steam poster loader for its list cards, so a downloading/installed row looks
 // identical to a Library row. Steam art is resolved from the appId.
-/** Process-wide cover cache: a swiped-away-and-back Library reuses loaded art instead of re-fetching. */
+/** Cover cache: memory → disk (cacheDir/steam_covers) → network; failures cool down 10 min. */
 internal object SteamCoverCache {
     private val map = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
+    private val failedAt = java.util.concurrent.ConcurrentHashMap<Int, Long>()
     fun get(appId: Int): Bitmap? = map[appId]
-    fun put(appId: Int, b: Bitmap) { map[appId] = b }
+    fun put(appId: Int, b: Bitmap) { map[appId] = b; failedAt.remove(appId) }
+    fun markFailed(appId: Int) { failedAt[appId] = System.currentTimeMillis() }
+    fun recentlyFailed(appId: Int): Boolean {
+        val t = failedAt[appId] ?: return false
+        return System.currentTimeMillis() - t < 10 * 60_000L
+    }
+    private fun file(ctx: android.content.Context, appId: Int): java.io.File =
+        java.io.File(ctx.cacheDir, "steam_covers/$appId.img")
+    fun diskGet(ctx: android.content.Context, appId: Int): Bitmap? {
+        val f = file(ctx, appId)
+        if (!f.isFile) return null
+        return try { android.graphics.BitmapFactory.decodeFile(f.absolutePath) } catch (_: Throwable) { null }
+    }
+    fun diskPut(ctx: android.content.Context, appId: Int, b: Bitmap) {
+        try {
+            val f = file(ctx, appId); f.parentFile?.mkdirs()
+            f.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
+        } catch (_: Throwable) {}
+    }
 }
+
+private val coverSemaphore = java.util.concurrent.Semaphore(4)
 
 @Composable
 internal fun GameCoverArt(appId: Int, modifier: Modifier = Modifier) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var bitmap by remember(appId) { mutableStateOf(SteamCoverCache.get(appId)) }
-    var loaded by remember(appId) { mutableStateOf(bitmap != null) }
+    var loaded by remember(appId) { mutableStateOf(bitmap != null || SteamCoverCache.recentlyFailed(appId)) }
 
     LaunchedEffect(appId) {
         if (bitmap != null) return@LaunchedEffect
+        if (SteamCoverCache.recentlyFailed(appId)) { loaded = true; return@LaunchedEffect }
         loaded = false
+        val disk = withContext(Dispatchers.IO) { SteamCoverCache.diskGet(ctx, appId) }
+        if (disk != null) {
+            SteamCoverCache.put(appId, disk); bitmap = disk; loaded = true; return@LaunchedEffect
+        }
         val b = withContext(Dispatchers.IO) {
             tryBitmap("https://shared.steamstatic.com/store_item_assets/steam/apps/$appId/library_600x900.jpg")
                 ?: tryBitmap("https://shared.steamstatic.com/store_item_assets/steam/apps/$appId/header.jpg")
         }
-        if (b != null) SteamCoverCache.put(appId, b)
+        if (b != null) {
+            SteamCoverCache.put(appId, b)
+            withContext(Dispatchers.IO) { SteamCoverCache.diskPut(ctx, appId, b) }
+        } else {
+            SteamCoverCache.markFailed(appId)
+        }
         bitmap = b
         loaded = true
     }
@@ -693,15 +725,17 @@ private fun GameGridTile(
 }
 
 private suspend fun tryBitmap(url: String): Bitmap? = withContext(Dispatchers.IO) {
+    coverSemaphore.acquire()
     try {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 6_000
         conn.readTimeout = 10_000
         conn.connect()
-        if (conn.responseCode == 200)
-            BitmapFactory.decodeStream(conn.inputStream)
-        else null
+        if (conn.responseCode != 200) return@withContext null
+        val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+        BitmapFactory.decodeStream(conn.inputStream, null, opts)
     } catch (_: Exception) { null }
+    finally { coverSemaphore.release() }
 }
 
 @Composable
