@@ -31,7 +31,7 @@ import java.util.List;
  *   - Internal Storage (Environment.getExternalStorageDirectory())
  *   - SD Card        (getExternalFilesDirs(null)[1] if present)
  *
- * "New Folder" button creates a subdirectory inside the current directory.
+ * "新建文件夹" button creates a subdirectory inside the current directory.
  * "Select this folder" returns the current path via setResult().
  *
  * Result extras:
@@ -65,15 +65,15 @@ public class FolderPickerActivity extends Activity {
         // Build root label/dir arrays
         List<String> labels = new ArrayList<>();
         List<File>   dirs   = new ArrayList<>();
-        labels.add("App Files (Wine containers)");  dirs.add(rootAppFiles);
-        labels.add("Internal Storage");             dirs.add(rootInternal);
+        labels.add("应用文件（Wine 容器）");  dirs.add(rootAppFiles);
+        labels.add("手机存储");             dirs.add(rootInternal);
         if (rootSdCard != null) {
-            labels.add("SD Card");                  dirs.add(rootSdCard);
+            labels.add("SD 卡");                  dirs.add(rootSdCard);
         }
         rootLabels = labels.toArray(new String[0]);
         rootDirs   = dirs.toArray(new File[0]);
 
-        currentDir = rootAppFiles;
+        currentDir = rootInternal;
         buildUi();
     }
 
@@ -89,7 +89,7 @@ public class FolderPickerActivity extends Activity {
         header.setPadding(dp(12), dp(10), dp(12), dp(10));
 
         TextView titleTV = new TextView(this);
-        titleTV.setText("Select Folder");
+        titleTV.setText("选择文件夹");
         titleTV.setTextColor(0xFFFFFFFF);
         titleTV.setTextSize(16f);
         titleTV.setTypeface(null, Typeface.BOLD);
@@ -97,7 +97,7 @@ public class FolderPickerActivity extends Activity {
 
         // Root location spinner
         TextView locationLabel = new TextView(this);
-        locationLabel.setText("Location:");
+        locationLabel.setText("位置：");
         locationLabel.setTextColor(0xFF8888AA);
         locationLabel.setTextSize(11f);
         LinearLayout.LayoutParams llLp = new LinearLayout.LayoutParams(-2, -2);
@@ -138,7 +138,7 @@ public class FolderPickerActivity extends Activity {
         btnRowLp.setMargins(dp(12), dp(8), dp(12), dp(4));
         btnRow.setLayoutParams(btnRowLp);
 
-        Button selectBtn = makeBtn("✓  Select this folder", 0xFF2E7D32);
+        Button selectBtn = makeBtn("✓  选择此文件夹", 0xFF2E7D32);
         selectBtn.setOnClickListener(v -> {
             Intent result = new Intent();
             result.putExtra("path", currentDir.getAbsolutePath());
@@ -149,7 +149,7 @@ public class FolderPickerActivity extends Activity {
         selLp.rightMargin = dp(6);
         btnRow.addView(selectBtn, selLp);
 
-        Button newFolderBtn = makeBtn("+ New", 0xFF444466);
+        Button newFolderBtn = makeBtn("+ 新建", 0xFF444466);
         newFolderBtn.setOnClickListener(v -> showNewFolderDialog());
         btnRow.addView(newFolderBtn, new LinearLayout.LayoutParams(dp(90), dp(44)));
 
@@ -174,13 +174,13 @@ public class FolderPickerActivity extends Activity {
         // ── "↑ Up" row ────────────────────────────────────────────────────────
         File parent = currentDir.getParentFile();
         if (parent != null && !isRoot(currentDir)) {
-            listContainer.addView(makeDirRow("↑  Up", parent, true));
+            listContainer.addView(makeDirRow("↑ 上一级", parent, true));
         }
 
         // ── Subdirectories ────────────────────────────────────────────────────
         File[] files = currentDir.listFiles();
         if (files == null) {
-            addEmptyLabel("(empty or no read permission)");
+            addEmptyLabel("（空目录或无读取权限）");
             return;
         }
 
@@ -191,7 +191,7 @@ public class FolderPickerActivity extends Activity {
         Collections.sort(dirs, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
 
         if (dirs.isEmpty()) {
-            addEmptyLabel("(no subdirectories — use \"+ New\" to create one)");
+            addEmptyLabel("（没有子目录 —— 点“+ 新建”创建一个）");
         } else {
             for (File dir : dirs) {
                 listContainer.addView(makeDirRow("📁  " + dir.getName(), dir, false));
@@ -228,24 +228,24 @@ public class FolderPickerActivity extends Activity {
 
     private void showNewFolderDialog() {
         EditText input = new EditText(this);
-        input.setHint("Folder name");
+        input.setHint("文件夹名称");
         input.setSingleLine(true);
         LinearLayout.LayoutParams inputLp = new LinearLayout.LayoutParams(-1, -2);
         inputLp.setMargins(dp(20), dp(8), dp(20), dp(8));
         input.setLayoutParams(inputLp);
 
         new AlertDialog.Builder(this)
-            .setTitle("New Folder")
+            .setTitle("新建文件夹")
             .setView(input)
             .setPositiveButton("Create", (d, w) -> {
                 String name = input.getText().toString().trim();
                 if (name.isEmpty()) {
-                    showThemedMessage("Enter a folder name");
+                    showThemedMessage("请输入文件夹名称");
                     return;
                 }
                 // Reject names with path separators
                 if (name.contains("/") || name.contains("\\")) {
-                    showThemedMessage("Folder name cannot contain slashes");
+                    showThemedMessage("文件夹名不能包含斜杠");
                     return;
                 }
                 File newDir = new File(currentDir, name);
@@ -253,12 +253,12 @@ public class FolderPickerActivity extends Activity {
                     showThemedMessage("Folder already exists");
                 } else if (newDir.mkdir()) {
                     refreshList();
-                    showThemedMessage("Created: " + name);
+                    showThemedMessage("已创建：" + name);
                 } else {
                     showThemedMessage("Failed to create folder");
                 }
             })
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton("取消", null)
             .show();
     }
 
