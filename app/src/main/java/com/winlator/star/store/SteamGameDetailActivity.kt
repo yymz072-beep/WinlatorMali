@@ -103,7 +103,7 @@ private data class CloudConfirm(
 private data class SizeBreakdown(
     val downloadLabel: String = "",   // "Download: 4.5 GB"
     val picsLabel: String = "",       // "PICS estimate (Steam): 8.4 GB"
-    val freeLabel: String = "",       // "Free space: 23.1 GB" (+ " — won't fit" when applicable)
+    val freeLabel: String = "",       // "Free space: 23.1 GB" (+ " — 空间不足" when applicable)
     val fits: Boolean = true,         // false → render freeLabel in the error color
 )
 
@@ -122,9 +122,9 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
     // UI state
     private var headerBitmap by mutableStateOf<Bitmap?>(null)
     private var nameText by mutableStateOf("Loading…")
-    private var typeText by mutableStateOf("GAME")
+    private var typeText by mutableStateOf("游戏")
     // Headline chip = on-disk footprint (estimate with "~", or the real measured size once installed).
-    private var sizeText by mutableStateOf("Size unknown")
+    private var sizeText by mutableStateOf("大小未知")
     // Breakdown lines under the chips: download (compressed), PICS estimate (labeled), free space.
     private var sizeBreakdown by mutableStateOf(SizeBreakdown())
     // "Includes DLC: <names>" — owned DLC that WILL download (excluded ones dropped); "" hides the line.
@@ -136,12 +136,12 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
     private var showDlcSheet by mutableStateOf(false)
     // One-shot guard so the manifest-true size resolve fires at most once per detail view.
     private var sizeResolveStarted = false
-    private var statusText by mutableStateOf("Not installed")
+    private var statusText by mutableStateOf("未安装")
     private var gameStatus by mutableStateOf(GameStatus.NOT_INSTALLED)
-    private var installBtnText by mutableStateOf("Install")
+    private var installBtnText by mutableStateOf("安装")
     private var installAction by mutableStateOf(InstallAction.INSTALL)
     private var installBtnEnabled by mutableStateOf(true)
-    private var pauseBtnText by mutableStateOf("Pause")
+    private var pauseBtnText by mutableStateOf("暂停")
     private var pauseAction by mutableStateOf(PauseAction.PAUSE)
     private var pauseBtnEnabled by mutableStateOf(false)
     private var launchBtnEnabled by mutableStateOf(false)
@@ -264,6 +264,9 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                     onInstallClick = { onInstallClicked() },
                     onPauseResumeClick = { onPauseResumeClicked() },
                     onLaunchClick = { onLaunchClicked() },
+                    onImportClick = {
+                        importFolderLauncher.launch(Intent(this@SteamGameDetailActivity, FolderPickerActivity::class.java))
+                    },
                 )
 
                 // One-time third-party disclaimer — gates the FIRST cloud action (any game). On accept
@@ -447,7 +450,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                 installBtnText = "Cancel"
                 installAction = InstallAction.CANCEL
                 pauseBtnEnabled = true
-                pauseBtnText = "Pause"
+                pauseBtnText = "暂停"
                 pauseAction = PauseAction.PAUSE
             }
             event.startsWith("DownloadPaused:") -> {
@@ -462,7 +465,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                 progressValue = pct
                 downloadProgressValue = pct   // compressed not persisted — mirror install
                 progressTextVisible = true
-                progressText = "Paused — $pct%  (${fmtSize(done)} / ${fmtSize(total)})"
+                progressText = "已暂停 — $pct%  (${fmtSize(done)} / ${fmtSize(total)})"
                 installBtnEnabled = true
                 installBtnText = "Cancel"
                 installAction = InstallAction.CANCEL
@@ -485,10 +488,10 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                 downloadHandle = null
                 progressVisible = false
                 progressTextVisible = false
-                statusText = "Download cancelled"
+                statusText = "已取消下载"
                 gameStatus = GameStatus.CANCELLED
                 installBtnEnabled = true
-                installBtnText = "Install"
+                installBtnText = "安装"
                 installAction = InstallAction.INSTALL
                 resetPauseBtn()
             }
@@ -501,7 +504,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                 downloadHandle = null
                 progressVisible = false
                 progressTextVisible = false
-                statusText = "Download failed: $reason\nDebug log: $logPath"
+                statusText = "下载失败：$reason\nDebug log: $logPath"
                 gameStatus = GameStatus.FAILED
                 installBtnEnabled = true
                 installBtnText = "Retry"
@@ -569,9 +572,9 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
         val footprint = if (resolved && disk > 0L) disk else pics
 
         sizeText = when {
-            footprint > 0L && resolved -> "${fmtSize(footprint)} on disk"
-            footprint > 0L             -> "~${fmtSize(footprint)} on disk"
-            else                       -> "Size unknown"
+            footprint > 0L && resolved -> "${fmtSize(footprint)}（磁盘占用）"
+            footprint > 0L             -> "~${fmtSize(footprint)}（磁盘占用）"
+            else                       -> "大小未知"
         }
 
         // Download (compressed): the resolved per-depot sum is exclusion-aware; before resolve fall
@@ -582,9 +585,9 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
         val free = try { freeInstallBytes() } catch (_: Throwable) { -1L }
         val fits = g.isInstalled || free < 0L || footprint <= 0L || free >= footprint
         sizeBreakdown = SizeBreakdown(
-            downloadLabel = if (downloadBytes > 0L) "Download: ${fmtSize(downloadBytes)}" else "",
-            picsLabel     = if (pics > 0L) "PICS estimate (Steam): ${fmtSize(pics)}" else "",
-            freeLabel     = if (free >= 0L) "Free space: ${fmtSize(free)}" + (if (!fits) " — won't fit" else "") else "",
+            downloadLabel = if (downloadBytes > 0L) "下载：${fmtSize(downloadBytes)}" else "",
+            picsLabel     = if (pics > 0L) "PICS 预估（Steam）：${fmtSize(pics)}" else "",
+            freeLabel     = if (free >= 0L) "可用空间：${fmtSize(free)}" + (if (!fits) " — 空间不足" else "") else "",
             fits          = fits,
         )
     }
@@ -595,7 +598,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
         if (dlcEntries.isEmpty()) return ""
         val included = dlcEntries.filterKeys { it !in excludedDlc }.values
         return if (included.isEmpty()) "DLC: none selected"
-               else "Includes DLC: " + included.joinToString(", ")
+               else "包含 DLC：" + included.joinToString(", ")
     }
 
     /** Toggle a DLC's opt-out state, persist it, and refresh the line. */
@@ -632,13 +635,13 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                     }
                 }
             } catch (_: Throwable) { return@Thread }
-            if (sum > 0L) runOnUiThread { sizeText = "${fmtSize(sum)} on disk" }
+            if (sum > 0L) runOnUiThread { sizeText = "${fmtSize(sum)}（磁盘占用）" }
         }.apply { isDaemon = true; name = "SteamDetailDiskMeasure" }.start()
     }
 
     private fun resetPauseBtn() {
         pauseBtnEnabled = false
-        pauseBtnText = "Pause"
+        pauseBtnText = "暂停"
         pauseAction = PauseAction.PAUSE
     }
 
@@ -663,7 +666,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                         installBtnText = "Cancel"
                         installAction = InstallAction.CANCEL
                         pauseBtnEnabled = true
-                        pauseBtnText = "Pause"
+                        pauseBtnText = "暂停"
                         pauseAction = PauseAction.PAUSE
                     } else {
                         SteamRepository.getInstance().database.deleteDownload(appId)
@@ -674,7 +677,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                     progressValue = pct
                     downloadProgressValue = pct
                     progressTextVisible = true
-                    progressText = "Paused — $pct%  (${fmtSize(dlRow.bytesDownloaded)} / ${fmtSize(dlRow.bytesTotal)})"
+                    progressText = "已暂停 — $pct%  (${fmtSize(dlRow.bytesDownloaded)} / ${fmtSize(dlRow.bytesTotal)})"
                     installBtnEnabled = true
                     installBtnText = "Cancel"
                     installAction = InstallAction.CANCEL
@@ -688,7 +691,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
 
     private fun refreshUI() {
         val g = game ?: return
-        nameText = g.name.ifEmpty { "App ${g.appId}" }
+        nameText = g.name.ifEmpty { "应用 ${g.appId}" }
         typeText = g.type.uppercase()
         // Paint the manifest-TRUE size instantly if it's already resolved (no "~"), otherwise the PICS
         // "~estimate". A background resolve then drops the "~" once the real size lands. cached() is a
@@ -700,7 +703,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
         maybeResolveRealSize()
 
         if (g.isInstalled) {
-            statusText = "Installed"
+            statusText = "已安装"
             gameStatus = GameStatus.INSTALLED
             installBtnText = "Uninstall"
             installAction = InstallAction.UNINSTALL
@@ -721,9 +724,9 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                 }
             }
         } else {
-            statusText = "Not installed"
+            statusText = "未安装"
             gameStatus = GameStatus.NOT_INSTALLED
-            installBtnText = "Install"
+            installBtnText = "安装"
             installAction = InstallAction.INSTALL
             installBtnEnabled = true
             launchBtnEnabled = false
@@ -745,6 +748,51 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
         }.start()
     }
 
+    private val importFolderLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK && result.data != null) {
+            val selected = result.data!!.getStringExtra("path")
+            if (!selected.isNullOrEmpty()) importLocalFolder(selected)
+        }
+    }
+
+    /** 导入本地已下载的游戏：在 imagefs/steam_games/<folder> 建软链接指向所选目录，不复制文件。 */
+    private fun importLocalFolder(path: String) {
+        val g = game ?: return
+        Thread {
+            try {
+                val src = File(path)
+                if (!src.isDirectory) { runOnUiThread { uninstallResult = "无效目录：$path" }; return@Thread }
+                val base = File(filesDir, "imagefs/steam_games").apply { mkdirs() }
+                val folder = g.installDir.ifEmpty {
+                    g.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { g.appId.toString() }
+                }
+                val dest = File(base, folder)
+                if (dest.exists() || java.nio.file.Files.isSymbolicLink(dest.toPath())) {
+                    if (!dest.deleteRecursively() && dest.exists()) dest.delete()
+                }
+                try {
+                    java.nio.file.Files.createSymbolicLink(dest.toPath(), src.toPath())
+                } catch (t: Throwable) {
+                    // 某些 ROM 禁止软链接：退化为指向文件（记录源目录），启动仍按源目录走
+                    File(dest, ".source_dir").parentFile?.mkdirs()
+                    File(base, "$folder.source").writeText(src.absolutePath)
+                }
+                val db = SteamRepository.getInstance().getDatabase()
+                val realDir = if (File(dest, ".source_dir").exists()) src.absolutePath else dest.absolutePath
+                db.markInstalled(g.appId, realDir, 0L)
+                SteamRepository.getInstance().invalidateGameCache()
+                runOnUiThread {
+                    uninstallResult = "已导入本地游戏：$path"
+                    refreshUI()
+                }
+            } catch (t: Throwable) {
+                runOnUiThread { uninstallResult = "导入失败：${t.message}" }
+            }
+        }.start()
+    }
+
     private fun onInstallClicked() {
         val g = game ?: return
 
@@ -757,9 +805,9 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
             if (dir.isNotEmpty()) Thread { File(dir).deleteRecursively() }.start()
             progressVisible = false
             progressTextVisible = false
-            statusText = "Download cancelled"
+            statusText = "已取消下载"
             gameStatus = GameStatus.CANCELLED
-            installBtnText = "Install"
+            installBtnText = "安装"
             installAction = InstallAction.INSTALL
             installBtnEnabled = true
             resetPauseBtn()
@@ -774,9 +822,9 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
             if (dir.isNotEmpty()) Thread { File(dir).deleteRecursively() }.start()
             progressVisible = false
             progressTextVisible = false
-            statusText = "Download cancelled"
+            statusText = "已取消下载"
             gameStatus = GameStatus.CANCELLED
-            installBtnText = "Install"
+            installBtnText = "安装"
             installAction = InstallAction.INSTALL
             installBtnEnabled = true
             resetPauseBtn()
@@ -1104,6 +1152,7 @@ private fun SteamGameDetailScreen(
     onInstallClick: () -> Unit,
     onPauseResumeClick: () -> Unit,
     onLaunchClick: () -> Unit,
+    onImportClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -1315,6 +1364,12 @@ private fun SteamGameDetailScreen(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(10.dp),
             ) { Text("Launch".cn(), maxLines = 1) }
+
+            Button(
+                onClick = onImportClick,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(10.dp),
+            ) { Text("导入本地".cn(), maxLines = 1) }
         }
 
         if (goldbergVisible) {
