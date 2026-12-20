@@ -232,8 +232,8 @@ dependencies {
     }
     // Ktor CIO + WebSockets: JavaSteam's WebSocket CM transport (wss://host:443) — the same
     // 443-only path Bannerlator's Rust engine uses when TCP 27017 is blocked.
-    implementation 'io.ktor:ktor-client-cio:2.3.12'
-    implementation 'io.ktor:ktor-client-websockets:2.3.12'
+    implementation 'io.ktor:ktor-client-cio:3.3.3'
+    implementation 'io.ktor:ktor-client-websockets:3.3.3'
     implementation('io.github.joshuatam:javasteam-depotdownloader:1.8.0.1-26-20260801.180149-1') {
         exclude group: 'com.squareup.okhttp3'
     }
