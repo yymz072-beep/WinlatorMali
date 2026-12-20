@@ -762,7 +762,7 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
             setText("/storage/emulated/0/")
         }
         try {
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            val cm = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
             val clip = cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()
             if (!clip.isNullOrBlank() && clip.startsWith("/")) edit.setText(clip)
         } catch (_: Throwable) {}
