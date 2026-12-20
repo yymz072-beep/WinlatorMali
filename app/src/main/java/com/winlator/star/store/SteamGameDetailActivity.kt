@@ -853,7 +853,12 @@ class SteamGameDetailActivity : ComponentActivity(), SteamRepository.SteamEventL
                     }
                     return@Thread
                 }
-                doImportLocal(src, pickedExe ?: best, g)
+                val chosenExe = pickedExe ?: best
+                if (chosenExe == null) {
+                    runOnUiThread { uninstallResult = "目录里没有找到 .exe：$src" }
+                } else {
+                    doImportLocal(src, chosenExe, g)
+                }
                 return@Thread
                 val base = File(filesDir, "imagefs/steam_games").apply { mkdirs() }
                 val folder = g.installDir.ifEmpty {
