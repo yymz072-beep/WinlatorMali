@@ -1001,13 +1001,13 @@ public class EpicDownloadManager {
     }
 
     public static void deleteDir(File dir) {
-        if (!dir.exists()) return;
+        // Symlink-safe: an imported game folder may be a link — never recurse through it.
+        try { if (java.nio.file.Files.isSymbolicLink(dir.toPath())) { java.nio.file.Files.deleteIfExists(dir.toPath()); return; } } catch (Throwable ignored) {}
+        if (dir == null || !dir.exists()) return;
         File[] files = dir.listFiles();
-        if (files != null) {
-            for (File f : files) {
-                if (f.isDirectory()) deleteDir(f);
-                else f.delete();
-            }
+        if (files != null) for (File f : files) {
+            try { if (java.nio.file.Files.isSymbolicLink(f.toPath())) { java.nio.file.Files.deleteIfExists(f.toPath()); continue; } } catch (Throwable ignored) {}
+            if (f.isDirectory()) deleteDir(f); else f.delete();
         }
         dir.delete();
     }
