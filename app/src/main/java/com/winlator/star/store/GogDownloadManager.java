@@ -1036,9 +1036,14 @@ public final class GogDownloadManager {
     }
 
     private static void deleteDir(File dir) {
+        // Symlink-safe: an imported game folder may be a link — never recurse through it.
+        try { if (java.nio.file.Files.isSymbolicLink(dir.toPath())) { java.nio.file.Files.deleteIfExists(dir.toPath()); return; } } catch (Throwable ignored) {}
         if (dir == null || !dir.exists()) return;
-        File[] children = dir.listFiles();
-        if (children != null) for (File c : children) deleteDir(c);
+        File[] files = dir.listFiles();
+        if (files != null) for (File f : files) {
+            try { if (java.nio.file.Files.isSymbolicLink(f.toPath())) { java.nio.file.Files.deleteIfExists(f.toPath()); continue; } } catch (Throwable ignored) {}
+            if (f.isDirectory()) deleteDir(f); else f.delete();
+        }
         dir.delete();
     }
 
