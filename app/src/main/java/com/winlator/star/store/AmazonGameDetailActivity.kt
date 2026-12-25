@@ -715,10 +715,15 @@ class AmazonGameDetailActivity : ComponentActivity() {
     }
 
     private fun deleteDir(dir: File) {
-        if (dir == null || !dir.exists()) return
-        val files = dir.listFiles()
-        if (files != null) for (f in files) {
-            if (f.isDirectory) deleteDir(f) else f.delete()
+        // Symlink-safe: never recurse through a directory link (an imported folder must survive).
+        val p = dir.toPath()
+        try { if (java.nio.file.Files.isSymbolicLink(p)) { java.nio.file.Files.deleteIfExists(p); return } } catch (_: Throwable) {}
+        if (!dir.exists()) return
+        dir.listFiles()?.forEach { f ->
+            val lp = f.toPath()
+            val isLink = try { java.nio.file.Files.isSymbolicLink(lp) } catch (_: Throwable) { false }
+            if (isLink) { try { java.nio.file.Files.deleteIfExists(lp) } catch (_: Throwable) {} }
+            else if (f.isDirectory) deleteDir(f) else f.delete()
         }
         dir.delete()
     }
